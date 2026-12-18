@@ -19,19 +19,7 @@ actions.startlesson=id=>start(idsForLesson(id),L[id].t);
 actions.subjectquiz=id=>start(shuffle(groupPool(id)).slice(0,10),bySubject[id].name);
 actions.retry=()=>missed().length?start(shuffle(missed()).slice(0,25),'Review missed questions'):dialog('You’re all caught up',`<p>Missed questions will appear here until you answer them correctly.</p>${go('practice','Choose a quiz','ClipboardList','btn blue')}`);
 actions.runCase=id=>{const c=cases.find(c=>c.id===id);start(c.qs.map((q,i)=>c.id+'~'+i),c.t,'case')};
-views.practice=()=>intro('Practice','Choose a short review or sit a timed mock exam.',help('quiz'))+`<div class="split">
-<div class="panel stack"><h2>Build a quiz</h2>
-${form('build',`<label>Subject<select name="subject" id="pool">${choices()}</select></label>
-<div class="grid two"><label>Questions<select name="size">${opts([5,10,20,50,100].map(x=>[x,x]),10)}</select></label><label>Mode<select name="mode" id="mode">${opts([['quiz','Tutor'],['exam','Timed exam']],'quiz')}</select></label></div>
-<label id="duration" hidden>Time limit in minutes<input name="minutes" type="number" min="1" max="180" value="15"></label><label class="check"><input name="adaptive" type="checkbox" checked> Prioritize mistakes and unseen questions</label>
-<small id="pool-count">${num(bank.length)} questions available. Tutor mode shows feedback after each answer.</small>`,'Start quiz')}</div>
-<div class="stack">${S.session?tile('session','Play','Resume session',S.session.title,2):''}
-${btn('retry',bubble('RotateCcw',3)+`<div><h3>Missed questions</h3><small>${missed().length} to revisit</small></div>`,'','item lift')}
-${tile('board','GraduationCap','PNLE review','Practice by exam area',1)}
-${tile('author','FilePlus','My quizzes','Write and share question sets',2)}
-${tile('stats','ChartColumn','Results','Accuracy by subject',0)}</div></div>
-<div class="below">${section('Study tools')}${tools()}</div>`;
-document.addEventListener('change',ev=>{if(['pool','mode'].includes(ev.target.id)){const timed=$('#mode').value==='exam';$('#duration').hidden=!timed;$('#pool-count').textContent=num(groupPool($('#pool').value).length)+' questions available. '+(timed?'Results appear at the end.':'Tutor mode shows feedback after each answer.')}});
+views.practice=()=>practicePage();
 forms.build=v=>{
  let pool=shuffle(groupPool(v.subject));
  if(v.adaptive){const rank=k=>S.answers[k]?S.answers[k].last?2:0:1;pool.sort((a,b)=>rank(a)-rank(b))}
@@ -53,7 +41,7 @@ function finishSession(expired=false){
  s.finished=true;s.expired=expired;
  s.score=s.card?s.seen.length:s.keys.filter((k,i)=>s.answers[i]===getIssue(s,i).q[2]).length;
  log(s.card?'Recall':s.mode==='case'?'Case':s.mode==='exam'?'Exam':'Quiz',s.title,s.score,s.keys.length,{id:s.keys[0].split('~')[0]});feedback(true);
- S.result=s;S.session=null;save();render()
+ S.result=s;S.session=null;save();render();if(!expired && s.score>0)Motion.burst(main)
 }
 function casePrompt(c){return c?`<div class="tinted"><b>${e(c.t)} · Classroom case</b><p>${e(c.sit)}</p></div>`:''}
 function resultView(s){
@@ -82,7 +70,7 @@ actions.answer=j=>{
  const i=s.index,k=s.keys[i],x=getIssue(s,i),ok=+j===x.q[2];
  s.answers[i]=+j;
  if(!s.own){let a=S.answers[k]||{n:0,good:0};a.n++;a.good+=+ok;a.last=ok;S.answers[k]=a}
- mark();if(ok&&s.mode!=='exam')feedback(true);render(true);if($('.question .btn.blue')?.getBoundingClientRect().bottom>innerHeight-90)$('.question .btn.blue').scrollIntoView({block:'center',behavior:S.motion?'smooth':'instant'})
+ mark();if(ok&&s.mode!=='exam')feedback(true);render(true);Motion.answer(ok,s.mode);if($('.question .btn.blue')?.getBoundingClientRect().bottom>innerHeight-90)$('.question .btn.blue').scrollIntoView({block:'center',behavior:Motion.on()?'smooth':'instant'})
 };
 actions.nextQ=()=>{let s=S.session;if(!s||s.answers[s.index]==null)return;if(s.index+1>=s.keys.length)return finishSession();s.index++;save();render()};
 function dueCards(){return Object.keys(S.reviews).filter(k=>(QB[k]||S.cards.some(c=>c.id===k))&&S.reviews[k].due<=dayKey())}
@@ -101,7 +89,7 @@ function cardFace(s){
  <button data-do="flip" class="recall ${s.flipped?'back':''}"><small>${s.flipped?'Answer':'Tap to reveal'}</small><h2>${rich(s.flipped?back:front)}</h2>${s.flipped&&q?'<p>'+rich(q[3])+'</p>':''}${ic('RotateCcw',24)}</button>
  ${s.flipped?`<div class="grid two">${btn('rate:0','Again','RotateCcw','btn outlined')}${btn('rate:1','Got it','Check','btn blue')}</div>`:btn('flip','Reveal answer','Eye','btn blue')}`
 }
-actions.flip=()=>{S.session.flipped=!S.session.flipped;render(true)};
+actions.flip=()=>{S.session.flipped=!S.session.flipped;render(true);Motion.flip()};
 actions.rate=v=>{let s=S.session,k=s.keys[s.index];if(!s.flipped)return;let level=+v?Math.min(5,(S.reviews[k]?.level||0)+1):0;S.reviews[k]={level,due:offset([0,1,3,7,14,30][level])};s.flipped=false;
  if(+v){s.seen.push(k);s.index++;feedback(true)}else{s.again++;s.keys.push(s.keys.splice(s.index,1)[0])}
  mark();if(s.index===s.keys.length)finishSession();else render()
@@ -118,9 +106,9 @@ let problem;
 views.math=()=>{const m=mathModes[+arg]||mathModes[0];if(!problem||problem[3]!==m[0])problem=[...m[2](),m[0]];return intro('Dosage math','Classroom numbers only. Never use these drills to calculate patient doses.',help('math'))+`<div class="row filters">${mathModes.map((x,i)=>go('math/'+i,x[0],'','chip '+(x===m?'on':''))).join('')}</div><div class="panel narrow stack"><h2>${e(problem[0])}</h2>${problem.length===4?form('math',fields('value','Your answer in '+m[1],'required type="number" inputmode="decimal" min="0" step="any"'),'Check answer'):`<div class="feedback ${problem[4]===problem[1]?'good':'bad'}"><b>${problem[4]===problem[1]?'Correct':'Your answer was '+problem[4]+' '+m[1]}</b><p>${problem[2]} = <b>${problem[1]} ${m[1]}</b></p></div>${btn('newmath','Another question','RefreshCw','btn blue')}`}</div>`};
 forms.math=v=>{if(problem.length!==4)return;problem.push(+v.value);mark();log('Dosage math',problem[3],+(+v.value===problem[1]),1);render(true)};
 actions.newmath=()=>{problem=null;render(true)};
-views.lab=()=>intro('Skills lab','Practice with a partner or work through a scenario at your own pace.',help('lab'))+`<div class="grid two">${tile('cases','Stethoscope','Clinical cases',cases.length+' patient stories',2)}${tile('math','Calculator','Dosage math','Four types of calculation drills',3)}${tile('atlas','Orbit','Anatomy explorer','Rotate the torso and explore layers',1)}${tile('micro','Microscope','Virtual microscope','Explore three illustrated slides',0)}${tile('skills','ClipboardCheck','Skills checklists',CM.skills.length+' supervised practice guides',2)}${tile('lesson/cm-sbar','MessageCircle','SBAR handoff','Practice a concise clinical report',4)}${tile('reference','Library','Reference desk','Glossary, drug classes and lab values',3)}${tile('lesson/cm-teach','MessagesSquare','Patient education','Use teach-back in a clinic visit',1)}</div><div class="below">${section('Anatomy topics')}<div class="grid three">${models.map(m=>`<a class="panel stack lift" href="#lesson/${m[2]}"><div class="artmini">${asset(m[0])}</div><h3>${m[1]}</h3></a>`).join('')}</div></div>`;
+views.lab=()=>labPage();
 views.skills=()=>intro('Skills checklists','Use for supervised rehearsal only. Your school’s current checklist takes priority.')+`<div class="grid two">${CM.skills.map(p=>tile('station/'+p.id,'ListChecks',p.t,(S.skill[p.id]||[]).length+' of '+p.steps.length+' steps rehearsed',2)).join('')}</div>`;
 views.station=()=>{let p=CM.skills.find(x=>x.id===arg);if(!p)return views.skills();let a=S.skill[arg]||[];return `<div class="narrow stack">${intro(e(p.t),'Rehearsal only · Use your instructor’s procedure.',go('skills','Skills','ListChecks','textbtn'))}<div class="panel stack">${progress(a.length,p.steps.length)}<b>${a.length} of ${p.steps.length} steps</b>${p.steps.map((t,i)=>btn('step:'+i,bubble(a.includes(i)?'CircleCheck':'CircleDashed',a.includes(i)?2:0)+`<span>${i+1}. ${rich(t)}</span>`,'','item',`aria-pressed="${a.includes(i)}"`)).join('')}${a.length===p.steps.length?btn('recordSkill','Log practice','Check','btn blue'):''}</div></div>`};
-actions.step=i=>{let a=S.skill[arg]||[];S.skill[arg]=a.includes(+i)?a.filter(x=>x!==+i):[...a,+i];save();render(true)};
+actions.step=i=>{let a=S.skill[arg]||[];S.skill[arg]=a.includes(+i)?a.filter(x=>x!==+i):[...a,+i];save();render(true);Motion.pop($('[data-do="step:'+i+'"] .bubble'))};
 actions.recordSkill=()=>{let p=CM.skills.find(x=>x.id===arg);mark();log('Rehearsal',p.t,p.steps.length,p.steps.length);S.skill[arg]=[];save();nav('skills');toast('Practice logged')};
 

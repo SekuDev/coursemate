@@ -23,20 +23,21 @@ actions.help=key=>{const data={
  lab:['Skills lab',['Start with a fictional case or an anatomy model.','Practice explaining your reasoning to a partner.','Bring questions to a supervised skills session before performing a procedure.']],
  plan:['Your planner',['Select a date and add a study task.','Set an exam date for a countdown.','Start the focus timer to study without leaving the app.']]
  }[key];if(data)dialog(data[0],data[1].map((v,i)=>`<div class="inline">${bubble(['BookOpen','MousePointerClick','Check'][i],i)}<p>${v}</p></div>`).join(''))}
-function years(y,all=true){return (all?[0,1,2,3,4]:[1,2,3,4]).map(n=>btn('year:'+n,n?'Year '+n:'All years','','chip '+(n===+y?'on':''),`aria-pressed="${n===+y}"`)).join('')}
+function years(y,all=true){return (all?[0,1,2,3,4]:[1,2,3,4]).map(n=>btn('year:'+n,n?'Year '+n:(all?'All':'All years'),'','chip '+(n===+y?'on':''),`aria-pressed="${n===+y}"`)).join('')}
 function subjectItem(s){
+ if(route==='learn')return subjectRow(s);
  let n=subjects.indexOf(s),a=countDone(s);return `<a class="panel subject lift" href="#subject/${s.id}"><div class="inline between">${bubble(symbols[n],n)}<small>Year ${s.yr}</small></div><h3>${e(s.name)}</h3><div><small>${a?a+' of ':''}${s.lessons.length} lessons${a?' complete':''}</small>${progress(a,s.lessons.length)}</div></a>`
 }
 function yearSubjects(y){return subjects.filter(s=>!+y||s.yr===+y).map(subjectItem).join('')}
-actions.year=n=>{$('[data-years]').innerHTML=years(+n,route!=='welcome');$('#yearSubjects').innerHTML=yearSubjects(+n);$('[data-years] .on')?.focus({preventScroll:true});if(route==='learn'){arg=n;history.replaceState(null,'','#learn/'+n)}};
+actions.year=n=>{$('[data-years]').innerHTML=years(+n,route!=='welcome');$('#yearSubjects').innerHTML=yearSubjects(+n);$('[data-years] .on')?.focus({preventScroll:true});Motion.flow($('#yearSubjects'));if(route==='learn'){arg=n;history.replaceState(null,'','#learn/'+n)}};
 function lessonItem(id){let l=L[id];return `<div class="item"><a class="grow inline" href="#lesson/${id}">${bubble(S.completed[id]?'CircleCheck':'BookOpen',S.completed[id]?2:0)}<div><b>${e(l.t)}</b><small>${S.completed[id]?'Completed · ':''}${lessonMin(id)} min · ${l.quiz.length} questions</small></div></a>${ico('bookmark:'+id,S.marks.includes(id)?'BookmarkCheck':'Bookmark',S.marks.includes(id)?'Remove bookmark':'Bookmark lesson')}</div>`}
 function referenceRows(w){
- const v=w.toLowerCase().trim(),terms=CM.gloss.filter(x=>x.join(' ').toLowerCase().includes(v));
+ const v=w.toLowerCase().trim().replace(/\s+/g,' '),terms=CM.gloss.filter(x=>x.join(' ').toLowerCase().includes(v));
  const ls=keys.filter(i=>(L[i].t+' '+which[i].name).toLowerCase().includes(v)),cs=cases.filter(c=>(c.t+' '+c.sit).toLowerCase().includes(v));
  return v?`<div class="stack">${ls.length?'<h3>Lessons ('+ls.length+')</h3>'+ls.map(lessonItem).join(''):''}${cs.length?'<h3>Cases</h3>'+cs.map(c=>tile('case/'+c.id,'Stethoscope',c.t,c.qs.length+' decisions',2)).join(''):''}${terms.length?'<h3>Terms</h3>'+terms.map(([t,d])=>`<div class="tinted"><b>${e(t)}</b><p>${e(d)}</p></div>`).join(''):''}${ls.length+cs.length+terms.length===0?empty('No matches','Try a symptom, topic, or subject.','Search'):''}</div>`:''
 }
 actions.search=()=>nav('search');
-const lookup=()=>`<label class="search">${ic('Search')}<input id="search-all" type="search" autocomplete="off" aria-label="Search nursing study materials" placeholder="Search lessons, cases, and terms"></label><div id="results"></div>`
+const lookup=()=>searchBar('search-all','Search nursing study materials','Search lessons, cases and terms')+'<div id="results"></div>';
 views.search=()=>intro('Search')+lookup()+`<div id="browse">${section('Explore topics')}<div class="row">${['Heart','Nursing math','Respiratory','Labor','Ethics','Infection'].map(v=>btn('find:'+v,v,'','chip')).join('')}</div></div>`
 actions.find=v=>{const input=$('#search-all');input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))};
 document.addEventListener('input',ev=>{
@@ -44,14 +45,14 @@ document.addEventListener('input',ev=>{
  if(t.id==='search-all'){const show=t.value.trim().length>0;$('#browse').hidden=show;$('#results').innerHTML=referenceRows(t.value)}
  if(t.id==='filter-items'){$$('[data-match]').forEach(x=>x.hidden=!x.dataset.match.includes(t.value.trim().toLowerCase()));$('#no-match').hidden=!!$('[data-match]:not([hidden])')}
 });
-function filterInput(label){return `<label class="search">${ic('Search')}<input id="filter-items" type="search" placeholder="${e(label)}" aria-label="${e(label)}"></label><p id="no-match" hidden>No matches. Try another search.</p>`}
-views.learn=()=>intro('Learn',num(keys.length)+' lessons across four years of BS Nursing.',go('reference','Reference desk','Library','btn soft'))+lookup()+`<div id="browse"><div class="row filters" data-years>${years(arg||S.yr)}${go('saved','Saved ('+S.marks.length+')','Bookmark','chip')}</div><div id="yearSubjects" class="subjectgrid">${yearSubjects(arg||S.yr)}</div></div>`;
+function filterInput(label){return searchBar('filter-items',label)+'<p id="no-match" hidden>No matches. Try another search.</p>'}
+views.learn=()=>learnPage();
 views.saved=()=>intro('Saved lessons','Your bookmarked topics.',go('learn','All subjects','Library','btn soft'))+`<div class="stack narrow">${S.marks.length?S.marks.map(lessonItem).join(''):empty('Start a reading list','Tap the bookmark next to any lesson to find it here.','Bookmark')}</div>`;
 views.subject=()=>{
  const s=bySubject[arg];if(!s?.lessons)return views.learn();let n=countDone(s);
  return intro(e(s.name),`Year ${s.yr} · ${n} of ${s.lessons.length} complete`,btn('subjectquiz:'+s.id,'Practice','ListChecks','btn blue'),go('learn/'+s.yr,'All year '+s.yr+' subjects','Library','textbtn'))+`<div class="narrow stack">${progress(n,s.lessons.length)}${s.lessons.map(lessonItem).join('')}</div>`;
 };
-actions.bookmark=i=>{const x=S.marks.indexOf(i);if(x===-1)S.marks.unshift(i);else S.marks.splice(x,1);save();if(route==='search'||$('#search-all')?.value){actions.find($('#search-all').value)}else render(true);toast(x===-1?'Lesson saved':'Bookmark removed')};
+actions.bookmark=i=>{const x=S.marks.indexOf(i);if(x===-1)S.marks.unshift(i);else S.marks.splice(x,1);save();if(route==='search'||$('#search-all')?.value){actions.find($('#search-all').value)}else render(true);Motion.favorite(i,x===-1);toast(x===-1?'Lesson saved':'Bookmark removed')};
 const table=rows=>`<div class="tablebox" tabindex="0"><table>${rows.map((row,i)=>'<tr>'+row.map(col=>i?'<td>'+rich(col)+'</td>':'<th>'+rich(col)+'</th>').join('')+'</tr>').join('')}</table></div>`;
 const bullets=arr=>`<ul>${arr.map(x=>'<li>'+rich(x)+'</li>').join('')}</ul>`;
 function topicArt(i){let j=models.findIndex(m=>m[2]===i);if(j<0)return '';const m=models[j];return `<div class="artmini">${asset(m[0])}</div><h3>Explore the ${m[1].toLowerCase()}</h3><div class="row">${[0,1].map(k=>btn('part:'+j+':'+k,m[3+k][0],'Plus','chip')).join('')}</div>`}
@@ -71,7 +72,7 @@ views.lesson=()=>{
  <section class="panel stack"><h3>Study references</h3>${l.src?.map(sourceLink).join('')||''}${btn('sources','Reading list','Library','textbtn')}<small>Study material for classroom review. Check current protocols with your instructor before clinical use.</small></section>
  </aside></div>`
 };
-actions.complete=id=>{if(S.completed[id]){delete S.completed[id];save();render(true);toast('Marked for review');return}S.completed[id]=dayKey();mark();feedback(true);render(true);let s=which[id],next=s.lessons.find(i=>!S.completed[i]);dialog('Lesson complete',`<p>${countDone(s)} of ${s.lessons.length} lessons complete in ${e(s.name)}.</p>${progress(countDone(s),s.lessons.length)}${btn('startlesson:'+id,'Practice this lesson','ClipboardCheck','btn blue')}${next?go('lesson/'+next,'Next · '+e(L[next].t),'BookOpen','btn soft'):go('learn','Browse subjects','BookOpen','btn soft')}`)}
+actions.complete=id=>{if(S.completed[id]){delete S.completed[id];save();render(true);toast('Marked for review');return}S.completed[id]=dayKey();mark();feedback(true);render(true);let s=which[id],next=s.lessons.find(i=>!S.completed[i]);dialog('Lesson complete',`${Motion.seal()}<p>${countDone(s)} of ${s.lessons.length} lessons complete in ${e(s.name)}.</p>${progress(countDone(s),s.lessons.length)}${btn('startlesson:'+id,'Practice this lesson','ClipboardCheck','btn blue')}${next?go('lesson/'+next,'Next · '+e(L[next].t),'BookOpen','btn soft'):go('learn','Browse subjects','BookOpen','btn soft')}`);Motion.burst(modal)}
 actions.sources=()=>dialog('Sources and scope',`<p>CourseMate is an independent study aid for BS Nursing. The original lesson bank has had selected updates. Full clinical review is still pending. Use your school’s material and current local guidance for patient care.</p><h3>Topic references</h3>${Object.keys(refs).map(sourceLink).join('')}<h3>Original reading list</h3>${bullets(CM.textbooks)}<small>The linked resources cover specific topics. They do not endorse CourseMate.</small>`);
 views.reference=()=>{
  let mode=['terms','drugs','labs'].includes(arg)?arg:'terms',rows=mode==='terms'?CM.gloss:CM.drugs;
@@ -81,16 +82,7 @@ function weekly(){const start=offset(-((new Date().getDay()+6)%7)),days=Array.fr
  return `<div class="panel stack week"><div class="inline between"><h3>Weekly goal</h3>${ico('settings','Settings2','Change your goal','iconbtn small')}</div><div class="pace"><div class="dial" style="--portion:${Math.min(100,count/S.target*100)}%" aria-hidden="true">${ic(count>=S.target?'Check':'Target',24)}</div><div><b class="big">${count}</b> / ${S.target} study days${progress(Math.min(count,S.target),S.target)}</div></div><div class="days">${days.map(d=>`<span class="${S.activity[d]?'did':''} ${d===dayKey()?'today':''}">${nice(d,{weekday:'narrow'})}<b>${S.activity[d]?ic('Check',16):+d.slice(-2)}</b></span>`).join('')}</div>${go('stats','View progress','ChartColumn','textbtn')}</div>`;
 }
 function nextLesson(){return (S.last&&!S.completed[S.last]?S.last:'')||(!S.yr&&!S.completed['sh-heart']?'sh-heart':keys.find(i=>(!S.yr||S.yr===which[i].yr)&&!S.completed[i]))||keys.find(i=>!S.completed[i])||'sh-heart'}
-views.home=()=>{
- let id=nextLesson(),m=models.find(a=>a[2]===id),g=new Date().getHours(),when=g<12?'morning':g<18?'afternoon':'evening',toDo=S.tasks.filter(t=>!t.done&&t.date<=dayKey());
- return intro(S.name?'Good '+when+', '+e(S.name):'Your study space',nice(dayKey(),{weekday:'long',month:'long',day:'numeric'})+' · BS Nursing'+(S.yr?' · Year '+S.yr:''),`<div class="inline">${go('focus','Focus timer','Timer','btn outlined')}${help('home')}</div>`)+`
- ${S.session?`<div class="panel between resume"><div><b>${e(S.session.title)}</b><small>Session in progress</small></div>${go('session','Resume','Play','btn blue')}</div>`:''}
- <div class="split homehero"><div class="feature"><div><span class="pill">${ic('BookOpen')}${S.last===id?'Continue learning':'Up next'}</span><h2>${e(L[id].t)}</h2><p>${e(which[id].name)} · <span class="nowrap">${lessonMin(id)} min</span></p>${go('lesson/'+id,S.last===id?'Resume lesson':'Start lesson','Play','btn')}</div>${asset(m?.[0]||['cards','cases','quiz'][subjects.indexOf(which[id])%3])}</div>${weekly()}</div>
- ${Pulse.pocket()}
- ${section('Quick practice',go('practice','All tools','LayoutDashboard','textbtn'))}${tools()}
- <div class="grid two below"><div>${section('Today’s plan',ico('addtask','Plus','Add task'))}<div class="stack">${toDo.length?toDo.slice(0,4).map(taskTile).join(''):tile('lesson/'+id,'BookOpen',L[id].t,'Suggested reading · '+lessonMin(id)+' min')}${tile('cards','Layers','Recall practice',dueCards().length+' cards due',1)}${go('planner','Open planner','Calendar','textbtn')}</div></div>
- <div>${section('Study desk')}<div class="stack">${tile('notes','NotebookPen','Notebook',S.notes.length+' notes',2)}${tile('saved','Bookmark','Saved lessons',S.marks.length+' topics',3)}${tile('reference','Library','Reference desk','Terms, lab values and drug classes',4)}${tile('board','GraduationCap','PNLE review','Five practice areas and mock exams')}</div></div></div>`;
-};
+views.home=()=>homePage();
 views.stats=()=>{
  const [g,n]=accuracy(Object.keys(S.answers));let rows=subjects.map(s=>[s,...accuracy(groupPool(s.id))]).filter(x=>x[2]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]);
  return intro('Progress','Based on this browser’s study history.',btn('retry','Review misses ('+missed().length+')','RotateCcw','btn blue'))+`<div class="metrics">${[['Lessons completed',totalDone()+'/'+keys.length],['Questions answered',n],['Accuracy',pct(g,n)],['Focus minutes',S.focus]].map(([t,v])=>`<div class="panel"><small>${t}</small><h2>${v}</h2></div>`).join('')}</div>
@@ -101,25 +93,12 @@ views.stats=()=>{
 // Planner, notebook and class quiz authoring
 let chosenDay=dayKey();
 function taskTile(t){return `<div class="item">${ico('toggleTask:'+t.id,t.done?'CheckCircle':'CircleDashed',t.done?'Mark incomplete':'Mark complete')}<div class="grow"><b class="${t.done?'strike':''}">${e(t.title)}</b><small>${nice(t.date)} ${t.lesson?go('lesson/'+t.lesson,'Open lesson','','textbtn'):''}</small></div>${ico('editTask:'+t.id,'Pencil','Edit task','iconbtn small')}</div>`}
-views.planner=()=>{
- let list=S.tasks.filter(x=>x.date===chosenDay),start=offset(-((new Date(chosenDay+'T12:00').getDay()+6)%7),chosenDay);
- let days=S.exam?Math.round((new Date(S.exam)-new Date(dayKey()))/86400000):null;
- return intro('Planner','Set a study rhythm that fits your week.',`<div class="inline">${btn('addtask','New task','Plus','btn blue')}${help('plan')}</div>`)+`<div class="split"><div class="panel stack">
- <div class="between"><h2>${nice(chosenDay,{month:'long',year:'numeric'})}</h2><div class="inline">${btn('today','Today','','textbtn')}${ico('week:-7','ChevronLeft','Previous week')}${ico('week:7','ChevronRight','Next week')}</div></div>
- <div class="calendar">${Array.from({length:7},(_,i)=>{const d=offset(i,start);return btn('chooseDay:'+d,nice(d,{weekday:'narrow'})+`<b>${Number(d.slice(-2))}</b>${S.tasks.some(t=>t.date===d&&!t.done)?'<i></i>':''}`,'',d===chosenDay?'on':'')}).join('')}</div>
- <label>Jump to a date<input type="date" id="dateJump" value="${chosenDay}" min="1900-01-01" max="9998-12-31"></label>
- <div class="between"><h3>${nice(chosenDay,{weekday:'long',day:'numeric',month:'short'})}</h3><small>${list.filter(t=>t.done).length} / ${list.length} done</small></div>
- ${list.map(taskTile).join('')||empty('Open study day','Choose a lesson or add a task.','CalendarDays',btn('addtask','Add a task','Plus','btn soft'))}
- </div><div class="stack">
- <div class="panel stack"><h3>${days==null?'Exam countdown':days===0?'Exam day':days<0?'Exam date passed':days+' days to go'}</h3>${form('exam',fields('date','Exam date','type="date" max="9998-12-31"',S.exam),'Save date','soft')}</div>
- ${tile('focus','Timer','Focus timer',S.focus+' minutes completed',1)}${tile('notes','NotebookPen','Notebook',S.notes.length+' notes',2)}${tile('stats','ChartColumn','Study history','See your progress',3)}</div></div>
- ${S.tasks.length?' <div class="below">'+section('All tasks')+'<div class="grid two">'+[...S.tasks].sort((a,b)=>a.date.localeCompare(b.date)).map(taskTile).join('')+'</div></div>':''}`
-};
+views.planner=()=>plannerPage();
 actions.week=n=>actions.chooseDay(offset(+n,chosenDay));actions.today=()=>actions.chooseDay(dayKey());
-actions.chooseDay=d=>{chosenDay=d;render(true)};
+actions.chooseDay=d=>{const back=d<chosenDay;chosenDay=d;render(true);Motion.week(back);$('.calendar .on')?.focus({preventScroll:true})};
 document.addEventListener('change',ev=>{if(ev.target.id==='dateJump'&&ev.target.value&&ev.target.validity.valid)actions.chooseDay(ev.target.value)});
 forms.exam=v=>{S.exam=v.date;save();render(true);toast(v.date?'Countdown saved':'Exam date removed')};
-actions.toggleTask=id=>{let t=S.tasks.find(t=>t.id===id);t.done=!t.done;save();render(true)};
+actions.toggleTask=id=>{let t=S.tasks.find(t=>t.id===id);t.done=!t.done;save();render(true);if(t.done)Motion.checked(id)};
 actions.addtask=(lesson='',id='')=>{
  const old=S.tasks.find(t=>t.id===id);
  dialog(old?'Edit task':'New task',form('task',fields('title','Study task','class="auto" required maxlength="160"',old?.title||L[lesson]?.t)+fields('date','Date','type="date" min="1900-01-01" max="9998-12-31" required',old?.date||(route==='planner'?chosenDay:dayKey()))+`<input type="hidden" name="lesson" value="${e(lesson)}"><input type="hidden" name="id" value="${e(id)}">`,'Save task')+(old?btn('remove:tasks:'+id,'Delete task','Trash2','textbtn'):''))
@@ -170,8 +149,9 @@ document.addEventListener('change',async ev=>{
 });
 actions.settings=()=>{
  dialog('My CourseMate',`<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
- ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
- ${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}`,'Save settings')}
+ ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:(all?'All':'All years')]),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
+ ${Campus.patterns()}
+ <div class="pref-list">${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}</div>`,'Save settings')}
  <div class="row">${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}`);
  showOffline()
 };
@@ -195,6 +175,6 @@ async function showOffline(){
  }catch{}
  displayOffline(offlineNote);
 }
-forms.settings=v=>{S.name=v.name.trim();S.yr=+v.yr;S.target=+v.target;S.theme=v.theme?'dark':'light';for(let x of ['large','motion','haptics','sound'])S[x]=!!v[x];save();render(true);toast('Preferences saved')};
+forms.settings=v=>{Campus.save(v.surface);S.name=v.name.trim();S.yr=+v.yr;S.target=+v.target;S.theme=v.theme?'dark':'light';for(let x of ['large','motion','haptics','sound'])S[x]=!!v[x];save();render(true);toast('Preferences saved')};
 actions.privacy=()=>dialog('Privacy and storage',`<p>Lessons work without an account. Study activity, notes, name and settings are kept in this browser, including after sign-out. Avoid shared browsers for private work. Leave real patient data out of all exercises.</p><p>Signing in connects to CourseMate’s Supabase project. Account email, membership dates, payment references and decisions are visible to the owner. The owner control center does not show your notes. Cloud backups are optional and encrypted on your device with a separate passphrase.</p><p>Local exports are readable JSON. Keep them private. Clearing site data deletes local progress. Download a backup first.</p>${btn('backups','Manage backups','Database','btn soft')}`)
 

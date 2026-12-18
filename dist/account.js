@@ -50,7 +50,7 @@ function planCards(){
 }
 actions.account=async()=>{
  if(!current)return actions.auth('login');
- dialog('My account',`<div class="tinted"><b>${e(current.email)}</b><p id="remoteStatus">Checking membership…</p></div>${btn('membership','Membership and payments','Crown','btn blue')}${btn('backups','Manage backups','Cloud','btn soft')}<div id="privateAccess"></div>${go('home','Open study space','House','btn outlined')}${btn('logout','Sign out','LogOut','textbtn')}`);
+ dialog('My account',`<div class="tinted"><b>${e(current.email)}</b><p id="remoteStatus"><span class="busy-line">Checking membership…</span></p></div>${btn('membership','Membership and payments','Crown','btn blue')}${btn('backups','Manage backups','Cloud','btn soft')}<div id="privateAccess"></div>${go('home','Open study space','House','btn outlined')}${btn('logout','Sign out','LogOut','textbtn')}`);
  try{let s=await status();if(!$('#remoteStatus'))return;$('#remoteStatus').textContent=s.admin?'Owner account':s.plus?'CourseMate Plus':'Free plan';if(s.admin)$('#privateAccess').innerHTML=btn('owner','Owner control center','ShieldCheck','btn blue')}catch(err){if($('#remoteStatus'))$('#remoteStatus').textContent=err.message}
 }
 actions.auth=(mode='login')=>{

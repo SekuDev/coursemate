@@ -36,7 +36,7 @@ function log(type,title,right,total,extra={}){S.history.unshift({type,title,righ
 function section(t,act=''){return `<div class="sect"><h2>${t}</h2>${act}</div>`}
 function intro(t,sub='',act='',crumb=''){return `<div class="intro"><div>${crumb}<h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${act}</div>`}
 function dialog(title,html,wide=false){
- modal.className=wide?'wide':'';modal.innerHTML=`<div class="modalhead"><h2 id="modalTitle">${title}</h2>${ico('close','X','Close dialog')}</div><div class="modalbody">${html}</div>`;
+ modal.getAnimations?.().forEach(a=>a.cancel());modal.className=wide?'wide':'';modal.innerHTML=`<div class="modalhead"><h2 id="modalTitle">${title}</h2>${ico('close','X','Close dialog')}</div><div class="modalbody">${html}</div>`;
  if(!modal.open)modal.showModal();modal.scrollTop=0; $('.auto',modal)?.focus();
 }
 function closeModal(){if(modal.open)modal.close();modal.innerHTML=''}
@@ -57,9 +57,9 @@ document.addEventListener('click',async ev=>{
  try{await actions[name](...values)}catch(err){toast(err.message||'Please try again.')}
 });
 document.addEventListener('submit',async ev=>{
- const form=ev.target;if(!forms[form.id])return;ev.preventDefault();if(form.dataset.busy)return;form.dataset.busy='1';let button=$('[type=submit]',form);if(button)button.disabled=true;
- try{await forms[form.id](Object.fromEntries(new FormData(form)),form)}catch(err){const field=$('.error',form);if(field){field.textContent=err.message;field.focus()}else toast(err.message)}
- finally{delete form.dataset.busy;if(button)button.disabled=false}
+ const form=ev.target;if(!forms[form.id])return;ev.preventDefault();if(form.dataset.busy)return;form.dataset.busy='1';let button=$('[type=submit]',form);if(button){button.disabled=true;button.setAttribute('aria-busy','true')};
+ try{await forms[form.id](Object.fromEntries(new FormData(form)),form)}catch(err){const field=$('.error',form);if(field){field.textContent=err.message;field.focus();Motion.error(field)}else toast(err.message)}
+ finally{delete form.dataset.busy;if(button){button.disabled=false;button.removeAttribute('aria-busy')}}
 });
 function portalNav(){
  return `<header class="welcome-header"><div class="wrap inline between">${logo()}<nav class="links" aria-label="Main">${[['top','Overview'],['tools','Study tools'],['subjects','Curriculum'],['plans','Pricing'],['faq','FAQ']].map(([t,n])=>btn('scroll:'+t,n,'','jump '+(t==='top'?'selected':''))).join('')}</nav><div class="inline navend">${btn('account',cloudUser()?'Account':'Sign in','','textbtn signin')}${go('home',S.last||S.history.length?'Open app':'Get started','','btn blue compact')}${ico('menu','Menu','Menu','iconbtn mobmenu')}</div></div></header>`
@@ -67,17 +67,17 @@ function portalNav(){
 actions.scroll=id=>{closeModal();document.getElementById(id)?.scrollIntoView({behavior:S.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})}
 actions.menu=()=>dialog('CourseMate',`<nav class="stack">${[['top','Overview'],['tools','Study tools'],['subjects','Curriculum'],['plans','Pricing'],['faq','FAQ']].map(([t,n])=>btn('scroll:'+t,n,'','btn outlined')).join('')}${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}</nav>`)
 const navItems=[['home','Home','House'],['learn','Learn','BookOpen'],['practice','Practice','ClipboardCheck'],['lab','Skills lab','Stethoscope'],['planner','Planner','CalendarDays']];
-const active={subject:'learn',lesson:'learn',reference:'learn',search:'learn',session:'practice',cards:'practice',case:'lab',cases:'lab',math:'lab',atlas:'lab',micro:'lab',skills:'lab',station:'lab',notes:'planner',focus:'planner',stats:'home',author:'practice',board:'practice'};
+const active={saved:'learn',subject:'learn',lesson:'learn',reference:'learn',search:'learn',session:'practice',cards:'practice',case:'lab',cases:'lab',math:'lab',atlas:'lab',micro:'lab',skills:'lab',station:'lab',notes:'planner',focus:'planner',stats:'home',author:'practice',board:'practice'};
 function insideNav(){
- let nav=navItems.map(([to,name,n])=>go(to,name,n,(active[route]||route)===to?'navlink current':'navlink')).join('');
- return `<header class="appheader"><div class="wrap inline between">${logo()}<nav class="inside">${nav}</nav><div class="inline navend">${S.timer?go('focus','<span data-timer>Focus</span>','Timer','tag'):''}${ico('search','Search','Search lessons, cases and terms')}${btn('settings',S.name?e(S.name[0].toUpperCase()):ic('UserRound'),'','profile','aria-label="Profile and settings"')}</div></div></header><nav aria-label="Study navigation" class="bottom">${nav}</nav>`;
+ let nav=navItems.map(([to,name,n])=>go(to,name+'<span class="active-glass" aria-hidden="true"></span>',n,(active[route]||route)===to?'navlink current':'navlink')).join('');
+ return `<header class="appheader"><div class="wrap inline between">${logo()}<nav class="inside">${nav}</nav><div class="inline navend">${S.timer?go('focus','<span data-timer>Focus</span>','Timer','tag'):''}${ico('search','Search','Search lessons, cases and terms')}${ico('quickAdd','Plus','Create a task, note or flashcard','iconbtn quick-add')}${btn('settings',S.name?e(S.name[0].toUpperCase()):ic('UserRound'),'','profile','aria-label="Profile and settings"')}</div></div></header><nav aria-label="Study navigation" class="bottom">${nav}</nav>`;
 }
 function render(stay=false){
  let old=scrollY,previous=route;closeModal();
  [route,arg='',tab='']=(location.hash.slice(1)||'welcome').split('/');
  if(!Object.hasOwn(views,route))route='welcome';
  document.body.className=route==='welcome'?'landing':'student';
- appearance();let h=route==='welcome'?'':insideNav();if(shellLayout!==h){
+ appearance();Campus.apply();let h=route==='welcome'?'':insideNav();if(shellLayout!==h){
    // Keep the header and bottom dock mounted across study pages.
    if(h && shell.firstElementChild){
      const tpl=document.createElement('template');tpl.innerHTML=h;
@@ -93,6 +93,7 @@ function render(stay=false){
  let html=views[route]();main.className=route==='welcome'?'':'app wrap page-'+route;
  main.innerHTML=html;document.title=(route==='welcome'?'CourseMate Nursing':(main.querySelector('h1')?.textContent?.slice(0,80)||'Study')+' | CourseMate');
  if(!stay){window.scrollTo(0,0);main.focus({preventScroll:true});}else window.scrollTo(0,old);
+ if(route==='practice')refreshQuiz();
  Pulse.enter(previous,route,stay);
  if(route==='search'||route==='learn'&&arg==='search')$('#search-all')?.focus({preventScroll:true});
  observer?.disconnect();if(route==='welcome')observeWelcome();
