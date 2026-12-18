@@ -107,15 +107,15 @@ const Motion=(()=>{
  }
  let sample=0;
  function adapt(){
-  if(light||sample||!window.requestAnimationFrame)return;
+  if(light||sample||!window.requestAnimationFrame||document.hidden)return;
   let previous=0,count=0,slow=0;
   function frame(t){
    if(document.hidden){sample=0;return}
    if(previous&&t-previous>42)slow++;
    previous=t;
-   if(++count<15){sample=requestAnimationFrame(frame);return}
+   if(++count<13){sample=requestAnimationFrame(frame);return}
    sample=0;
-   if(slow>=5){light=true;document.documentElement.classList.add('lite')}
+   if(slow>=4){light=true;document.documentElement.classList.add('lite')}
   }
   sample=requestAnimationFrame(frame)
  }
@@ -147,7 +147,7 @@ const Motion=(()=>{
     animate($('svg',current),[{transform:'scale(.86,1.12)',filter:'blur(2px)'},{transform:'translateY(-3px) scale(1.14)',filter:'none',offset:.6},{transform:'none',filter:'none'}],320)
    }
   }
-  if(prev!=='welcome')adapt()
+  adapt()
  }
  let moving,frameId;
  function reset(){

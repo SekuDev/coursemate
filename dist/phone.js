@@ -1,6 +1,6 @@
 'use strict';
 const nav=document.querySelector('nav'),screens=document.querySelector('main');
-const sets=[['home','learn','practice'],['lab','planner','chooser'],['lesson/sh-heart','session','settings'],['focus','stats','cards'],['welcome','reference','practice']];
+const sets=[['home','learn','practice'],['lab','planner','chooser'],['lesson/sh-heart','session','settings'],['focus','stats','cards'],['welcome','reference','practice'],['home'],['settings'],['practice'],['planner'],['lab']];
 const widths=[390,320,360,430,768,1024];
 let selected=0,width=390;
 function choice(title,fn){
@@ -27,7 +27,7 @@ function draw(){
    requestAnimationFrame(()=>{
     const d=frame.contentDocument;
     const refresh=()=>{status.textContent=page+' · '+d.documentElement.scrollWidth+'px / '+width+'px · '+(d.body.dataset.frames||'')};
-    refresh();setTimeout(refresh,1800);
+    refresh();for(const delay of [1600,3000,5000,7500,11000])setTimeout(refresh,delay);
    })
   }
  }

@@ -23,7 +23,7 @@ actions.help=key=>{const data={
  lab:['Skills lab',['Start with a fictional case or an anatomy model.','Practice explaining your reasoning to a partner.','Bring questions to a supervised skills session before performing a procedure.']],
  plan:['Your planner',['Select a date and add a study task.','Set an exam date for a countdown.','Start the focus timer to study without leaving the app.']]
  }[key];if(data)dialog(data[0],data[1].map((v,i)=>`<div class="inline">${bubble(['BookOpen','MousePointerClick','Check'][i],i)}<p>${v}</p></div>`).join(''))}
-function years(y,all=true){return (all?[0,1,2,3,4]:[1,2,3,4]).map(n=>btn('year:'+n,n?'Year '+n:(all?'All':'All years'),'','chip '+(n===+y?'on':''),`aria-pressed="${n===+y}"`)).join('')}
+function years(y,all=true){return (all?[0,1,2,3,4]:[1,2,3,4]).map(n=>btn('year:'+n,n?'Year '+n:'All','','chip '+(n===+y?'on':''),`aria-pressed="${n===+y}"`)).join('')}
 function subjectItem(s){
  if(route==='learn')return subjectRow(s);
  let n=subjects.indexOf(s),a=countDone(s);return `<a class="panel subject lift" href="#subject/${s.id}"><div class="inline between">${bubble(symbols[n],n)}<small>Year ${s.yr}</small></div><h3>${e(s.name)}</h3><div><small>${a?a+' of ':''}${s.lessons.length} lessons${a?' complete':''}</small>${progress(a,s.lessons.length)}</div></a>`
@@ -37,7 +37,7 @@ function referenceRows(w){
  return v?`<div class="stack">${ls.length?'<h3>Lessons ('+ls.length+')</h3>'+ls.map(lessonItem).join(''):''}${cs.length?'<h3>Cases</h3>'+cs.map(c=>tile('case/'+c.id,'Stethoscope',c.t,c.qs.length+' decisions',2)).join(''):''}${terms.length?'<h3>Terms</h3>'+terms.map(([t,d])=>`<div class="tinted"><b>${e(t)}</b><p>${e(d)}</p></div>`).join(''):''}${ls.length+cs.length+terms.length===0?empty('No matches','Try a symptom, topic, or subject.','Search'):''}</div>`:''
 }
 actions.search=()=>nav('search');
-const lookup=()=>searchBar('search-all','Search nursing study materials','Search lessons, cases and terms')+'<div id="results"></div>';
+const lookup=()=>searchBar('search-all','Search nursing study materials','Search study materials')+'<div id="results"></div>';
 views.search=()=>intro('Search')+lookup()+`<div id="browse">${section('Explore topics')}<div class="row">${['Heart','Nursing math','Respiratory','Labor','Ethics','Infection'].map(v=>btn('find:'+v,v,'','chip')).join('')}</div></div>`
 actions.find=v=>{const input=$('#search-all');input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))};
 document.addEventListener('input',ev=>{
@@ -149,7 +149,7 @@ document.addEventListener('change',async ev=>{
 });
 actions.settings=()=>{
  dialog('My CourseMate',`<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
- ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:(all?'All':'All years')]),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
+ ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
  ${Campus.patterns()}
  <div class="pref-list">${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}</div>`,'Save settings')}
  <div class="row">${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}`);
@@ -163,7 +163,7 @@ async function registerStudyFiles(){
   displayOffline('Preparing offline study files…');
   setTimeout(()=>{if(offlineNote.startsWith('Preparing'))displayOffline('Offline access could not be confirmed. Reopen online to try again.')},30000);
   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-  navigator.serviceWorker.ready.then(()=>showOffline());const report=()=>{updateWaiting=!!(reg.waiting&&navigator.serviceWorker.controller);if(updateWaiting)displayOffline('Update ready. Close all CourseMate windows to update.');else showOffline()};
+  navigator.serviceWorker.ready.then(()=>showOffline());const report=()=>{updateWaiting=!!(reg.waiting&&navigator.serviceWorker.controller);if(updateWaiting){const message='Update ready. Close all CourseMate windows to update.';if(offlineNote!==message&&!modal.open)toast(message);displayOffline(message)}else showOffline()};
   const watch=()=>{let job=reg.installing;if(job)job.addEventListener('statechange',()=>{if(job.state==='redundant'&&!reg.active)displayOffline('Study files did not finish downloading. Reopen online to retry.');else report()})};
   reg.addEventListener('updatefound',watch);watch();navigator.serviceWorker.addEventListener('controllerchange',report);report();
  }catch(err){console.warn('Offline registration',err.message);displayOffline('Offline study is unavailable in this browser. Open the HTTPS site in another browser to try again.')}

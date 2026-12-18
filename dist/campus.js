@@ -42,7 +42,7 @@ function homePage(){
   </div>
  </section>
  ${studyDays()}</div>
- ${section('Quick practice',go('practice','All tools '+ic('ChevronRight',16),'','textbtn'))}${shortcuts()}
+ ${section('Quick practice',go('practice','All tools','','textbtn'))}${shortcuts()}
  <div class="grid two below"><div>${section('Today’s plan',ico('addtask','Plus','Add task'))}<div class="stack">${pending.length?pending.slice(0,4).map(taskTile).join(''):tile('lesson/'+id,'BookOpen',L[id].t,'Suggested reading · '+lessonMin(id)+' min')}${tile('cards','Layers','Recall practice',dueCards().length+' cards due',1)}${go('planner','Open planner','Calendar','btn outlined')}</div></div>
  <div>${section('Study desk')}<div class="stack">${tile('notes','NotebookPen','Notebook',S.notes.length+' notes',2)}${tile('saved','Bookmark','Saved lessons',S.marks.length+' topics',3)}${tile('reference','Library','Reference desk','Terms, lab values and drug classes',4)}${tile('board','GraduationCap','PNLE review','Five practice areas and mock exams')}</div></div></div>
  ${Pulse.pocket()}`
@@ -57,7 +57,7 @@ function subjectRow(s){
 }
 function learnPage(){
  const y=['0','1','2','3','4'].includes(arg)?+arg:S.yr;
- return chapter('Learn',`${totalDone()} of ${keys.length} lessons complete`,'books','',
+ return chapter('Learn',`${totalDone()} of ${keys.length} completed`,'books','',
  `<div class="study-links">${go('saved','Saved ('+S.marks.length+')','Bookmark','cover-link')}${go('reference','Reference','Library','cover-link')}</div>`)+
  lookup()+`<div id="browse"><div class="years" role="group" aria-label="Year level" data-years>${years(y)}</div>
  <div class="shelf-heading">${section('Subjects',btn('layout',libraryGrid?'List':'Grid',libraryGrid?'List':'LayoutDashboard','textbtn'))}</div>
@@ -102,8 +102,9 @@ function caseAvatar(i){
 function radioSet(name,legend,items,selected){
  return `<fieldset class="option-group ${name}"><legend>${legend}</legend><div>${items.map(([v,label,icon])=>`<label><input type="radio" name="${name}" value="${v}" ${v===selected?'checked':''}><span>${ic(icon,18)}${label}</span></label>`).join('')}</div></fieldset>`
 }
+const questionCount=subject=>new Set(groupPool(subject).map(k=>QB[k].q[0].toLowerCase())).size;
 function practicePage(){
- return chapter('Practice','Build a quiz or take a timed exam.','quiz',help('quiz'))+
+ return chapter('Practice','Review at your pace or set a timer.','quiz',help('quiz'))+
  `${S.session?`<div class="stack resume">${tile('session','Play','Resume session',S.session.title,2)}</div>`:''}
  <div class="split quiz-layout">
  <div class="panel configure">
@@ -114,8 +115,8 @@ function practicePage(){
  ${radioSet('size','Questions',[5,10,20,50,100].map(n=>[n,n]),10)}
  ${radioSet('mode','Mode',[['quiz','Tutor','GraduationCap'],['exam','Timed exam','Timer']],'quiz')}
  <label id="duration" hidden>Time limit in minutes<input name="minutes" required type="number" disabled min="1" max="180" value="15"></label>
- <label class="check"><input name="adaptive" type="checkbox" checked>Prioritize missed and unseen questions</label>
- <small id="pool-count" aria-live="polite">${num(bank.length)} available. Feedback after each answer.</small>`,'Start quiz')}
+ <label class="check"><input name="adaptive" type="checkbox" checked>Prioritize missed and new questions</label>
+ <small id="pool-count" aria-live="polite">${num(questionCount())} available. Feedback after each answer.</small>`,'Start quiz')}
  </div>
  <div class="stack quiz-more">${tile('board','GraduationCap','PNLE review','Practice by exam area',1)}
  ${tile('author','FilePlus','My quizzes','Write and share question sets',2)}
@@ -128,8 +129,7 @@ function refreshQuiz(){
  const exam=form.elements.mode.value==='exam';
  $('#duration').hidden=!exam;
  form.elements.minutes.disabled=!exam;
- const pool=groupPool($('#pool').value);
- const available=new Set(pool.map(k=>QB[k].q[0].toLowerCase())).size;
+ const available=questionCount($('#pool').value);
  const n=Math.min(available,+form.elements.size.value);
  $('#pool-count').textContent=num(available)+' available. '+(exam?'Feedback at the end.':'Feedback after each answer.');
  $('button[type=submit]',form).textContent=(exam?'Start exam':'Start quiz')+' · '+n+(n===1?' question':' questions');
@@ -141,7 +141,7 @@ actions.selectPool=()=>{
  const selected=$('#pool').value;
  const options=[{id:'',name:'All subjects'},...subjects];
  dialog('Choose a subject',`${searchBar("pool-search","Find a subject")}
- <div class="pool-options">${options.map((s,i)=>btn('setPool:'+s.id,bubble(i?symbols[i-1]:'Library',i)+`<span>${e(s.name)}<small>${s.yr?'Year '+s.yr+' · ':''}${num(groupPool(s.id).length)} questions</small></span>${selected===s.id?ic('CircleCheck',20):''}`,'','pool-option',`aria-pressed="${selected===s.id}"`)).join('')}</div><p class="none-found" hidden>No subjects match. Try a shorter name.</p>`);
+ <div class="pool-options">${options.map((s,i)=>btn('setPool:'+s.id,bubble(i?symbols[i-1]:'Library',i)+`<span>${e(s.name)}<small>${s.yr?'Year '+s.yr+' · ':''}${num(questionCount(s.id))} questions</small></span>${selected===s.id?ic('CircleCheck',20):''}`,'','pool-option',`aria-pressed="${selected===s.id}"`)).join('')}</div><p class="none-found" hidden>No subjects match. Try a shorter name.</p>`);
  modal.classList.add('chooser');
  Motion.morph($('#pool-label'),modal);
 };

@@ -445,3 +445,112 @@ dialog>.particles{position:absolute}
 .lite .student *,.lite #launch *{animation-duration:.15s!important;animation-iteration-count:1!important;backdrop-filter:none!important}
 .still [data-tilt],.lite [data-tilt]{transform:none!important}
 @media print{.student .bottom,.student .chapter .object,.particles{display:none!important}.student .app{padding:0}}
+
+/* Keep the quiz action and the phone dock comfortably separated. */
+.student input::placeholder,.student textarea::placeholder{color:var(--secondary);opacity:1}
+.student .option-group label{display:grid;min-width:0}
+.student .option-group input,.student .surface-grid input{width:100%;z-index:1}
+.student #build .check{cursor:pointer}
+.student .case-picks a,.student .create-item,.student .organ-link{overflow-wrap:anywhere}
+.student .shelf-row>div{min-width:0}
+.student .shelf-row small{flex-wrap:wrap;gap:4px 7px}
+.student .study-links .cover-link:nth-child(2){background:#29176680}
+.student .chapter .iconbtn.small{width:44px;height:44px;background:#00163941}
+.student .appheader .navend .profile{width:44px;height:44px}
+.student .appheader{backdrop-filter:saturate(125%) blur(12px)}
+.student .bottom{backdrop-filter:blur(12px)}
+.student :is(.bottom,.appheader,.chapter,.next-read){contain:layout style}
+.student .week-days button{cursor:pointer}
+.student .modalbody .surface-picker legend{padding-top:6px}
+.student .shelves>.shelf-row:nth-child(n+9){content-visibility:auto;contain-intrinsic-size:auto 90px}
+.lite .student :is(.appheader,.bottom,.modalhead){background:var(--paper);backdrop-filter:none}
+.lite .student dialog::backdrop{backdrop-filter:none;background:#03133491}
+.lite .student :is(.object,.featured-model,.lab-piece img){filter:none}
+@media(max-width:760px){
+ .student{--bar:60px}
+ .student .app{padding-top:14px}
+ .student .page-practice .chapter{min-height:115px;margin-bottom:13px;padding-block:14px}
+ .page-practice .chapter .cover-art{right:11%;width:min(27%,107px);top:52%}
+ .page-practice .chapter p{margin-top:4px;max-width:20ch}
+ .student .page-practice .chapter .small{top:4px;right:4px}
+ .student #build{gap:12px}
+ .student #build .between{margin-top:-4px}
+ .student #build .choose-pool{min-height:48px;padding:10px 13px}
+ #build .option-group legend,#build .subject-picker>b{margin-bottom:5px}
+ #build .option-group label span{min-height:44px}
+ .student #build .check{margin-block:-3px}
+ .student #build .btn[type=submit]{min-height:50px}
+ #pool-count{margin-top:-6px}
+ .student .bottom{padding:5px;bottom:calc(6px + env(safe-area-inset-bottom))}
+ .student .bottom .navlink{min-height:55px;font-size:clamp(11.8px,3.16vw,14px)}
+ .student .chapter{padding-inline:19px}
+ .student .page-learn .chapter .cover-art{top:36%}
+ .student .page-learn .chapter{min-height:156px;padding-block:18px}
+ .student .page-learn .study-links{margin-top:17px}
+ .student .hello{margin-bottom:12px}
+ .student .lesson-info h2{text-wrap:pretty}
+ .student .shortcuts .mini-tool{padding-block:10px}
+ .student .desk-grid{margin-bottom:15px}
+ .student .week-card .inline{gap:4px}
+ .student .week-card .iconbtn{width:44px;height:44px}
+ .student .month-line .iconbtn{width:44px}
+ .student .month-line>div{gap:0}
+ .student .shelf-grid .shelf-row small{flex-wrap:wrap}
+}
+@media(max-width:380px){
+ .student .hello small{font-size:.83rem}
+ .student .hello .inline{gap:0}
+ .student .appheader .brand{font-size:1.09rem}
+ .student .appheader .navend{gap:0}
+ .student .appheader .navend .profile{width:42px;height:42px}
+ .student .chapter .iconbtn.small{width:40px;height:40px}
+ .student .study-links .cover-link{padding:8px 9px}
+ .student .month-line .iconbtn{width:42px}
+ .student .option-group.mode svg{display:none}
+ .student .bottom .navlink{letter-spacing:-.027em}
+ .student .week-card .goal-meter{width:39px}
+ .student .week-card .goal-caption{gap:7px}
+ .student .week-card .stats-link{display:none}
+ .student .create-menu,.student .case-picks,.student .organ-row{gap:6px}
+ .student .create-item .object,.student .organ-link img{width:58px;height:58px}
+}
+@media(max-width:350px){
+ .student .study-links{gap:5px}
+ .student .study-links .cover-link{font-size:.82rem}
+ .student .quick-add+.profile{width:40px}
+ .student .bottom .navlink{font-size:11.5px}
+ .student .hello small{font-size:.8rem}
+ .student .appheader:has(.tag) .brand{font-size:1rem}
+ .student .appheader .brand{gap:4px}
+ .student .search{padding-left:12px}
+ .student .search input{font-size:1rem}
+ .student .mini-tool b{font-size:.7rem}
+ .student .next-read{padding-inline:17px}
+ .student .lab-piece h3{overflow-wrap:anywhere}
+ .student .chapter p{font-size:.9rem}
+ .student .cover-link{font-size:.86rem}
+}
+@media(max-width:430px){
+ .large .student .hello .inline{margin-left:auto}
+ .large .student .hello{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+ .large .student .hello .focus-link{width:44px;padding:0;gap:0;font-size:0}
+ .large .student .years .chip{font-size:.79rem}
+ .large .student .week-card .stats-link{display:none}
+ .large .student .chapter .study-links .cover-link{flex:1;padding-inline:5px;font-size:.8rem;justify-content:center}
+ .large .student .mini-tool{padding:8px;gap:4px}
+ .large .student .appheader .brand{font-size:1.12rem}
+ .large .student .appheader:not(:has(.tag)) .quick-add{display:inline-flex}
+ .large .student .search input::placeholder{font-size:1rem}
+}
+@media(max-width:360px){
+ .large .student .appheader .brand img{width:26px;height:26px}
+ .large .student .appheader .brand{font-size:1rem}
+ .large .student .study-links .cover-link svg{display:none}
+ .large .student .search input::placeholder{font-size:16px}
+ .large .student .month-line{justify-content:center}
+ .large .student .mini-tool b{font-size:12.5px}
+ .large .student .surface-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:941px) and (max-width:1110px){
+ .student .appheader:not(:has(.tag)) .quick-add{display:inline-flex}
+}
