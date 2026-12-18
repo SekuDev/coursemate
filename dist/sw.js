@@ -1,6 +1,6 @@
 // New releases become active after all older CourseMate windows are closed.
-const CACHE='cm-nursing-20261219-r4';
-const files=['index.html','ui.css','manifest.webmanifest','icons.js','study.js','year1.js','year2.js','year3.js','year4.js','config.js','app.js','practice.js','workspace.js','lab.js','account.js',
+const CACHE='cm-nursing-20261219-r5';
+const files=['index.html','ui.css','pulse.css','pulse.js','manifest.webmanifest','icons.js','study.js','year1.js','year2.js','year3.js','year4.js','config.js','app.js','practice.js','workspace.js','lab.js','account.js',
  ...['cards','heart','lungs','brain','cases','quiz','calc'].map(x=>'media/'+x+'.webp'),
  'media/mark.svg','media/icon192.png','media/icon512.png','media/mask512.png',
  ...['DMSans_400Regular','DMSans_700Bold','Manrope_700Bold','Lora_400Regular_Italic'].map(x=>'fonts/'+x+'.woff')];

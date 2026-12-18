@@ -42,7 +42,7 @@ function dialog(title,html,wide=false){
 function closeModal(){if(modal.open)modal.close();modal.innerHTML=''}
 modal.addEventListener('click',ev=>{if(ev.target===modal){const r=modal.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)closeModal()}});
 const actions={close:closeModal},forms={},views={};
-let route='welcome',arg='',tab='',installEvt,lock=false;
+let shellLayout='',route='welcome',arg='',tab='',lock=false;
 function nav(path){closeModal();if(location.hash==='#'+path)render();else location.hash=path}
 function appearance(){document.documentElement.dataset.theme=route==='welcome'?'light':S.theme;document.documentElement.classList.toggle('still',!S.motion);document.documentElement.classList.toggle('large',route!=='welcome'&&S.large)}
 function feedback(success=false){
@@ -51,7 +51,7 @@ function feedback(success=false){
 }
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('[data-do],a[href^="#"]');if(!b||b.disabled)return;
- if(b.matches('a')){if(b.hash==='#content'){ev.preventDefault();main.focus();return}if(modal.open)closeModal();if(b.hash===location.hash){ev.preventDefault();render()}return}
+ if(b.matches('a')){if(b.classList.contains('navlink'))feedback();if(b.hash==='#content'){ev.preventDefault();main.focus();return}if(modal.open)closeModal();if(b.hash===location.hash){ev.preventDefault();render()}return}
  const [name,...values]=b.dataset.do.split(':');if(!actions[name])return;
  if(!['switchOrgan','close','answer','rate'].includes(name))feedback();
  try{await actions[name](...values)}catch(err){toast(err.message||'Please try again.')}
@@ -73,25 +73,36 @@ function insideNav(){
  return `<header class="appheader"><div class="wrap inline between">${logo()}<nav class="inside">${nav}</nav><div class="inline navend">${S.timer?go('focus','<span data-timer>Focus</span>','Timer','tag'):''}${ico('search','Search','Search lessons, cases and terms')}${btn('settings',S.name?e(S.name[0].toUpperCase()):ic('UserRound'),'','profile','aria-label="Profile and settings"')}</div></div></header><nav aria-label="Study navigation" class="bottom">${nav}</nav>`;
 }
 function render(stay=false){
- let old=scrollY;closeModal();
+ let old=scrollY,previous=route;closeModal();
  [route,arg='',tab='']=(location.hash.slice(1)||'welcome').split('/');
  if(!Object.hasOwn(views,route))route='welcome';
  document.body.className=route==='welcome'?'landing':'student';
- appearance();let h=route==='welcome'?'':insideNav();if(shell.innerHTML!==h)shell.innerHTML=h;
+ appearance();let h=route==='welcome'?'':insideNav();if(shellLayout!==h){
+   // Keep the header and bottom dock mounted across study pages.
+   if(h && shell.firstElementChild){
+     const tpl=document.createElement('template');tpl.innerHTML=h;
+     $$('.navlink',shell).forEach((link,i)=>{
+       link.className=tpl.content.querySelectorAll('.navlink')[i].className;
+       link.removeAttribute('aria-current');
+     });
+     const end=$('.navend',shell),fresh=tpl.content.querySelector('.navend');
+     if(end.innerHTML!==fresh.innerHTML)end.replaceWith(fresh);
+   }else shell.innerHTML=h;
+   shellLayout=h;
+ }
  let html=views[route]();main.className=route==='welcome'?'':'app wrap page-'+route;
  main.innerHTML=html;document.title=(route==='welcome'?'CourseMate Nursing':(main.querySelector('h1')?.textContent?.slice(0,80)||'Study')+' | CourseMate');
- if(!stay){window.scrollTo(0,0);main.focus({preventScroll:true});if(S.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&route!=='welcome')main.animate([{transform:'translateY(5px)',opacity:.91},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'})}else window.scrollTo(0,old);
+ if(!stay){window.scrollTo(0,0);main.focus({preventScroll:true});}else window.scrollTo(0,old);
+ Pulse.enter(previous,route,stay);
  if(route==='search'||route==='learn'&&arg==='search')$('#search-all')?.focus({preventScroll:true});
  observer?.disconnect();if(route==='welcome')observeWelcome();
  updateTimer();if(route==='session')quizTick();
 }
 window.addEventListener('hashchange',()=>render());
-window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installEvt=ev});
-window.addEventListener('appinstalled',()=>{installEvt=null;toast('CourseMate installed')});
-actions.install=async()=>{
- if(installEvt){const p=installEvt;installEvt=null;await p.prompt();return}
- dialog('Install CourseMate',`<div class="tinted"><b>${ic('Smartphone')} On Android</b><p>Open the site in Chrome. Open the browser menu and choose Install app or Add to Home screen.</p></div><div class="tinted"><b>${ic('Share')} On iPhone or iPad</b><p>Open the site in Safari. Tap Share, then Add to Home Screen. Choose Add.</p></div><p>On desktop, look for the install option in the browser menu or address bar. Availability depends on your browser and host.</p><p>Open it online first. Account access and payments always need a connection.</p>`)
-};
+actions.install=()=>Pulse.guide();
+actions.device=device=>{Pulse.guide(device);modal.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
+actions.nativeInstall=Pulse.request;
+actions.hideInstall=Pulse.hide;
 const models=[
  ['heart','Heart','sh-heart',['Aorta','The aorta carries oxygen-rich blood from the left ventricle to the body.'],['Left ventricle','This chamber pumps into the aorta. Its thick muscular wall generates the force needed for systemic circulation.'],'Pulse','72','bpm','HeartPulse'],
  ['lungs','Lungs','sh-resp-ap',['Trachea','The trachea carries air to the two main bronchi, which branch into smaller airways.'],['Left lung','The left lung has two lobes. The heart occupies some of the space on this side.'],'Breaths','16','/min','Wind'],
@@ -128,6 +139,7 @@ views.welcome=()=>`<div class="sky" id="top">${portalNav()}
 <h1>Study nursing.<br><em>Think clinically.</em></h1>
 <p>From your first anatomy class to the PNLE, build confidence with interactive lessons, clinical cases, and practice questions.</p>
 <div class="ctas">${go('home',S.history.length||S.last?'Continue studying':'Start learning free','BookOpen','btn blue')}${btn('sample','Try a quick quiz','CirclePlay','btn glass')}</div>
+<button class="install-entry" data-install-entry data-do="install">${ic('Download',17)} Install CourseMate ${ic('ChevronRight',15)}</button>
 <div class="numbers">${[[keys.length,'Lessons'],[num(bank.length),'Questions'],[cases.length,'Clinical cases']].map(([num,t])=>`<div><b>${num}</b><small>${t}</small></div>`).join('')}</div>
 </div><div id="display">${illustration()}</div></section></div>
 <section id="tools" class="wrap landtools">${section('Study tools',go('practice','View all tools','LayoutDashboard','textbtn'))}${tools()}</section>
@@ -136,11 +148,11 @@ views.welcome=()=>`<div class="sky" id="top">${portalNav()}
 <section class="wrap landblock" id="plans"><h2>Choose your plan</h2>${planCards()}</section>
 <section id="faq" class="wrap landblock"><h2>Common questions</h2>
 ${[['Can I use CourseMate offline?','After the study files have loaded on a supported browser, you can review lessons, answer questions, and take notes offline. Check the offline status in Settings. Accounts, external references, and payments need internet access.'],['Where is my progress saved?','Progress stays in this browser on this device. Make a backup in Settings before clearing site data or changing devices. Signing out keeps local study data on this device.'],['Is this an official PNLE reviewer?','CourseMate is an independent study aid. It includes an outline based on a Philippine PRC exam program and original practice items. Your program and official announcements take priority.'],['Can I use this during patient care?','Use CourseMate to study. Cases and calculations are classroom exercises. Check procedures and medication information with your instructor and current facility guidance. Never enter identifiable patient information.']].map(([t,a])=>`<details class="faq"><summary>${t}</summary><p>${a}</p></details>`).join('')}</section>
-<footer class="wrap inline between">${logo()}<small>© 2026 M.S.C.</small><div class="row">${btn('sources','Sources','','textbtn')}${btn('privacy','Privacy','','textbtn')}${btn('install','Install','Download','textbtn')}</div></footer>`
+<footer class="wrap inline between">${logo()}<small>© 2026 M.S.C.</small><div class="row">${btn('sources','Sources','','textbtn')}${btn('privacy','Privacy','','textbtn')}${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}</div></footer>`
 window.addEventListener('DOMContentLoaded',()=>{
  if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){history.replaceState(null,'',location.pathname+'#home');toast('Check your confirmation email, then sign in to your account.')}
  if('scrollRestoration'in history)history.scrollRestoration='manual';
- render();setInterval(()=>{updateTimer();quizTick()},1000);
+ render();Pulse.reveal();setInterval(()=>{updateTimer();quizTick()},1000);
  if('serviceWorker'in navigator&&location.protocol!=='file:')registerStudyFiles();
  if(!storeOK)toast('Local storage is unavailable. Your progress may be temporary.');
 });

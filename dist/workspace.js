@@ -78,7 +78,7 @@ views.reference=()=>{
  return intro('Reference desk','Study definitions and examples. Confirm clinical values and abbreviations with your facility.',btn('sources','Reading list','Library','btn soft'))+`<div class="row filters">${[['terms','Terms'],['drugs','Drug classes'],['labs','Lab values']].map(([i,n])=>go('reference/'+i,n,'','chip '+(mode===i?'on':''))).join('')}</div>${mode==='labs'?`<div class="grid two">${CM.labs.slice(0,5).map(([n,r])=>`<div class="panel stack"><h3>${e(n)}</h3>${table([['Test','Example range'],...r])}</div>`).join('')}</div>`:filterInput('Filter by name or meaning')+`<div class="grid two">${rows.map(([n,d])=>`<div data-match="${e((n+' '+d).toLowerCase())}" class="item"><div><b>${e(n)}</b><p>${e(d)}</p></div></div>`).join('')}</div>`}`
 };
 function weekly(){const start=offset(-((new Date().getDay()+6)%7)),days=Array.from({length:7},(_,i)=>offset(i,start)),count=days.filter(d=>S.activity[d]).length;
- return `<div class="panel stack week"><div class="inline between"><h3>Weekly goal</h3>${ico('settings','Settings2','Change your goal','iconbtn small')}</div><div><b class="big">${count}</b> / ${S.target} study days</div>${progress(Math.min(count,S.target),S.target)}<div class="days">${days.map(d=>`<span class="${S.activity[d]?'did':''} ${d===dayKey()?'today':''}">${nice(d,{weekday:'narrow'})}<b>${S.activity[d]?ic('Check',16):+d.slice(-2)}</b></span>`).join('')}</div>${go('stats','View progress','ChartColumn','textbtn')}</div>`;
+ return `<div class="panel stack week"><div class="inline between"><h3>Weekly goal</h3>${ico('settings','Settings2','Change your goal','iconbtn small')}</div><div class="pace"><div class="dial" style="--portion:${Math.min(100,count/S.target*100)}%" aria-hidden="true">${ic(count>=S.target?'Check':'Target',24)}</div><div><b class="big">${count}</b> / ${S.target} study days${progress(Math.min(count,S.target),S.target)}</div></div><div class="days">${days.map(d=>`<span class="${S.activity[d]?'did':''} ${d===dayKey()?'today':''}">${nice(d,{weekday:'narrow'})}<b>${S.activity[d]?ic('Check',16):+d.slice(-2)}</b></span>`).join('')}</div>${go('stats','View progress','ChartColumn','textbtn')}</div>`;
 }
 function nextLesson(){return (S.last&&!S.completed[S.last]?S.last:'')||(!S.yr&&!S.completed['sh-heart']?'sh-heart':keys.find(i=>(!S.yr||S.yr===which[i].yr)&&!S.completed[i]))||keys.find(i=>!S.completed[i])||'sh-heart'}
 views.home=()=>{
@@ -86,6 +86,7 @@ views.home=()=>{
  return intro(S.name?'Good '+when+', '+e(S.name):'Your study space',nice(dayKey(),{weekday:'long',month:'long',day:'numeric'})+' · BS Nursing'+(S.yr?' · Year '+S.yr:''),`<div class="inline">${go('focus','Focus timer','Timer','btn outlined')}${help('home')}</div>`)+`
  ${S.session?`<div class="panel between resume"><div><b>${e(S.session.title)}</b><small>Session in progress</small></div>${go('session','Resume','Play','btn blue')}</div>`:''}
  <div class="split homehero"><div class="feature"><div><span class="pill">${ic('BookOpen')}${S.last===id?'Continue learning':'Up next'}</span><h2>${e(L[id].t)}</h2><p>${e(which[id].name)} · <span class="nowrap">${lessonMin(id)} min</span></p>${go('lesson/'+id,S.last===id?'Resume lesson':'Start lesson','Play','btn')}</div>${asset(m?.[0]||['cards','cases','quiz'][subjects.indexOf(which[id])%3])}</div>${weekly()}</div>
+ ${Pulse.pocket()}
  ${section('Quick practice',go('practice','All tools','LayoutDashboard','textbtn'))}${tools()}
  <div class="grid two below"><div>${section('Today’s plan',ico('addtask','Plus','Add task'))}<div class="stack">${toDo.length?toDo.slice(0,4).map(taskTile).join(''):tile('lesson/'+id,'BookOpen',L[id].t,'Suggested reading · '+lessonMin(id)+' min')}${tile('cards','Layers','Recall practice',dueCards().length+' cards due',1)}${go('planner','Open planner','Calendar','textbtn')}</div></div>
  <div>${section('Study desk')}<div class="stack">${tile('notes','NotebookPen','Notebook',S.notes.length+' notes',2)}${tile('saved','Bookmark','Saved lessons',S.marks.length+' topics',3)}${tile('reference','Library','Reference desk','Terms, lab values and drug classes',4)}${tile('board','GraduationCap','PNLE review','Five practice areas and mock exams')}</div></div></div>`;
@@ -171,9 +172,10 @@ actions.settings=()=>{
  dialog('My CourseMate',`<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
  ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
  ${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}`,'Save settings')}
- <div class="row">${btn('install','Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}`);
+ <div class="row">${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}`);
  showOffline()
 };
+let updateWaiting=false;
 let offlineNote='Offline study needs a supported browser over HTTPS.';
 function displayOffline(note){offlineNote=note;if($('#offlineState'))$('#offlineState').textContent=note}
 async function registerStudyFiles(){
@@ -181,7 +183,7 @@ async function registerStudyFiles(){
   displayOffline('Preparing offline study files…');
   setTimeout(()=>{if(offlineNote.startsWith('Preparing'))displayOffline('Offline access could not be confirmed. Reopen online to try again.')},30000);
   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-  navigator.serviceWorker.ready.then(()=>showOffline());const report=()=>{if(reg.waiting&&navigator.serviceWorker.controller)displayOffline('Update ready. Close all CourseMate windows to update.');else showOffline()};
+  navigator.serviceWorker.ready.then(()=>showOffline());const report=()=>{updateWaiting=!!(reg.waiting&&navigator.serviceWorker.controller);if(updateWaiting)displayOffline('Update ready. Close all CourseMate windows to update.');else showOffline()};
   const watch=()=>{let job=reg.installing;if(job)job.addEventListener('statechange',()=>{if(job.state==='redundant'&&!reg.active)displayOffline('Study files did not finish downloading. Reopen online to retry.');else report()})};
   reg.addEventListener('updatefound',watch);watch();navigator.serviceWorker.addEventListener('controllerchange',report);report();
  }catch(err){console.warn('Offline registration',err.message);displayOffline('Offline study is unavailable in this browser. Open the HTTPS site in another browser to try again.')}
@@ -189,7 +191,7 @@ async function registerStudyFiles(){
 async function showOffline(){
  try{
   const id=navigator.serviceWorker?.controller;
-  if(id){const names=(await caches.keys()).filter(n=>n.startsWith('cm-nursing-'));if(names.length&&await caches.match(new URL('index.html',document.baseURI).href))return displayOffline('Study files saved for offline use.')}
+  if(id){const names=(await caches.keys()).filter(n=>n.startsWith('cm-nursing-'));if(names.length&&await caches.match(new URL('index.html',document.baseURI).href)&&!updateWaiting)return displayOffline('Study files saved for offline use.')}
  }catch{}
  displayOffline(offlineNote);
 }
