@@ -1,0 +1,27 @@
+// New releases become active after all older CourseMate windows are closed.
+const CACHE='cm-nursing-20261219-r4';
+const files=['index.html','ui.css','manifest.webmanifest','icons.js','study.js','year1.js','year2.js','year3.js','year4.js','config.js','app.js','practice.js','workspace.js','lab.js','account.js',
+ ...['cards','heart','lungs','brain','cases','quiz','calc'].map(x=>'media/'+x+'.webp'),
+ 'media/mark.svg','media/icon192.png','media/icon512.png','media/mask512.png',
+ ...['DMSans_400Regular','DMSans_700Bold','Manrope_700Bold','Lora_400Regular_Italic'].map(x=>'fonts/'+x+'.woff')];
+const paths=new Set(files.map(f=>new URL(f,self.registration.scope).href));
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(CACHE);
+ try{
+  await Promise.all(files.map(async f=>{
+    const url=new URL(f,self.registration.scope);const res=await fetch(url,{cache:'reload',redirect:'follow'});
+    if(!res.ok||new URL(res.url).origin!==self.location.origin||(!f.endsWith('html')&&res.headers.get('Content-Type')?.includes('text/html')))throw Error('Study resource unavailable: '+f);
+    await c.put(url.href,res);
+  }));
+ }catch(err){await caches.delete(CACHE);throw err}
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const id of await caches.keys())if(id.startsWith('cm-nursing-')&&id!==CACHE)await caches.delete(id);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+ const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin)return;
+ const key=r.mode==='navigate'&&[self.registration.scope,new URL('index.html',self.registration.scope).href].includes(r.url.split('?')[0])?new URL('index.html',self.registration.scope).href:r.url;
+ if(!paths.has(key))return;
+ e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(key))||fetch(r)})())
+});
