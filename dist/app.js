@@ -57,8 +57,12 @@ document.addEventListener('click',async ev=>{
  try{await actions[name](...values)}catch(err){toast(err.message||'Please try again.')}
 });
 document.addEventListener('submit',async ev=>{
- const form=ev.target;if(!forms[form.id])return;ev.preventDefault();if(form.dataset.busy)return;form.dataset.busy='1';let button=$('[type=submit]',form);if(button){button.disabled=true;button.setAttribute('aria-busy','true')};
- try{await forms[form.id](Object.fromEntries(new FormData(form)),form)}catch(err){const field=$('.error',form);if(field){field.textContent=err.message;field.focus();Motion.error(field)}else toast(err.message)}
+ // A field named "id" can shadow form.id. Keep all study data in the app.
+ ev.preventDefault();
+ const form=ev.target,handler=form.getAttribute('id');
+ if(!Object.hasOwn(forms,handler))return;
+ if(form.dataset.busy)return;form.dataset.busy='1';let button=$('[type=submit]',form);if(button){button.disabled=true;button.setAttribute('aria-busy','true')};
+ try{await forms[handler](Object.fromEntries(new FormData(form)),form)}catch(err){const field=$('.error',form);if(field){field.textContent=err.message;field.focus();Motion.error(field)}else toast(err.message)}
  finally{delete form.dataset.busy;if(button){button.disabled=false;button.removeAttribute('aria-busy')}}
 });
 function portalNav(){

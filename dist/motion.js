@@ -127,7 +127,7 @@ const Motion=(()=>{
   if(next!=='welcome'){
    main.getAnimations().forEach(a=>a.cancel());
    const dir=Math.sign(to-from);
-   animate(main,[{translate:dir*12+'px 8px',opacity:.78},{translate:'0 0',opacity:1}],265);
+   if(!light)animate(main,[{translate:dir*12+'px 8px',opacity:.78},{translate:'0 0',opacity:1}],265);
    if(!light){
     const art=$('.cover-art,.featured-model',main);
     animate(art,[{translate:'10px 12px',rotate:'-6deg',scale:'.93'},{translate:'-2px -3px',rotate:'1deg',scale:'1.01',offset:.78},{translate:'0 0',rotate:'0deg',scale:'1'}],480);

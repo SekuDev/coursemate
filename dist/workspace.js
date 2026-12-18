@@ -16,13 +16,18 @@ const missed=()=>Object.keys(S.answers).filter(k=>QB[k]&&!S.answers[k].last);
 const accuracy=ids=>ids.reduce(([x,y],id)=>[x+(S.answers[id]?.good||0),y+(S.answers[id]?.n||0)],[0,0]);
 const help=key=>ico('help:'+key,'CircleHelp','How this works','iconbtn small');
 actions.help=key=>{const data={
- home:['Your study plan',['Choose a year in your profile to focus the lesson list.','Complete a lesson, answer a question, or finish a recall card to count a study day.','Open Progress to spot topics to revisit.']],
+ learn:['Find a lesson',['Pick a year or use the search box to find a lesson, clinical case or term.','Use Grid to browse by subject. Switch to List for longer titles.','Tap the bookmark beside a lesson to add it to Saved.']],
+ home:['Your study plan',['Choose a year in your profile to focus the lesson list.','Complete a lesson, answer a question, or finish a recall card to count a study day.','Tap Weekly goal to see progress and topics to revisit.']],
  cards:['Spaced review',['Say your answer before revealing the back.','Again puts the card back into this session.','Got it moves the next review out by 1, 3, 7, 14, then 30 days.']],
  quiz:['Practice settings',['Choose a subject or all subjects.','Tutor mode explains each answer. Exam mode waits until the end.','Missed items return in your review queue until you answer correctly.']],
  math:['Dosage math',['Read the units in the prompt. Write a fraction with matching units.','Multiply and cancel shared units. Round only at the end.','Compare your answer to the worked solution. Use classroom examples only.']],
  lab:['Skills lab',['Start with a fictional case or an anatomy model.','Practice explaining your reasoning to a partner.','Bring questions to a supervised skills session before performing a procedure.']],
  plan:['Your planner',['Select a date and add a study task.','Set an exam date for a countdown.','Start the focus timer to study without leaving the app.']]
- }[key];if(data)dialog(data[0],data[1].map((v,i)=>`<div class="inline">${bubble(['BookOpen','MousePointerClick','Check'][i],i)}<p>${v}</p></div>`).join(''))}
+ }[key];if(!data)return;
+ const illustrations={home:['books','quiz','calendar'],learn:['scope','books','cards'],quiz:['books','timer','quiz'],lab:['folder','steth','quiz'],plan:['calendar','quiz','timer'],cards:['cards','books','calendar'],math:['meds','books','quiz']}[key];
+ dialog(data[0],'<ol class="how-to">'+data[1].map((v,i)=>`<li>${portrait(illustrations[i])}<p>${v}</p></li>`).join('')+'</ol>'+btn('close','Got it','Check','btn blue'));
+ Motion.flow($('.how-to',modal))
+}
 function years(y,all=true){return (all?[0,1,2,3,4]:[1,2,3,4]).map(n=>btn('year:'+n,n?'Year '+n:'All','','chip '+(n===+y?'on':''),`aria-pressed="${n===+y}"`)).join('')}
 function subjectItem(s){
  if(route==='learn')return subjectRow(s);

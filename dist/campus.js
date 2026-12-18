@@ -57,7 +57,7 @@ function subjectRow(s){
 }
 function learnPage(){
  const y=['0','1','2','3','4'].includes(arg)?+arg:S.yr;
- return chapter('Learn',`${totalDone()} of ${keys.length} completed`,'books','',
+ return chapter('Learn',`${totalDone()} of ${keys.length} lessons done`,'books',help('learn'),
  `<div class="study-links">${go('saved','Saved ('+S.marks.length+')','Bookmark','cover-link')}${go('reference','Reference','Library','cover-link')}</div>`)+
  lookup()+`<div id="browse"><div class="years" role="group" aria-label="Year level" data-years>${years(y)}</div>
  <div class="shelf-heading">${section('Subjects',btn('layout',libraryGrid?'List':'Grid',libraryGrid?'List':'LayoutDashboard','textbtn'))}</div>
@@ -147,6 +147,15 @@ actions.selectPool=()=>{
 };
 actions.setPool=id=>{
  if(!$('#pool')||(id&&!Object.hasOwn(bySubject,id)))return;
+ const sizes=[5,10,20,50,100];
+ const max=questionCount(id);
+ if(!max){toast('No questions available for this subject.');return}
+ const counts=[...new Set(sizes.map(n=>Math.min(max,n)))];
+ const requested=+$('#build').elements.size.value;
+ const amount=Math.min(max,sizes.find(n=>n>=requested)||100);
+ const group=$('#build .option-group.size');
+ group.outerHTML=radioSet('size','Questions',counts.map(n=>[n,n]),amount);
+ $('#build .option-group.size>div').style.gridTemplateColumns='repeat('+counts.length+',minmax(0,1fr))';
  $('#pool').value=id;
  $('#pool-label').textContent=bySubject[id]?.name||'All subjects';
  closeModal();refreshQuiz();Motion.pop($('#pool-label'));

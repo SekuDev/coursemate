@@ -554,3 +554,42 @@ dialog>.particles{position:absolute}
 @media(min-width:941px) and (max-width:1110px){
  .student .appheader:not(:has(.tag)) .quick-add{display:inline-flex}
 }
+
+/* Study guides and reading progress. */
+.signature .orbits{transform-origin:170px 95px;animation:orbit-settle 1.5s cubic-bezier(.22,.65,.17,1) both}
+@keyframes orbit-settle{from{transform:scale(.64) rotate(-190deg);opacity:.05}65%{opacity:.85}to{transform:scale(1.11) rotate(35deg);opacity:.3}}
+.how-to{display:grid;gap:13px;list-style:none;counter-reset:step;margin:0;padding:0}
+.how-to li{counter-increment:step;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;position:relative;border-radius:20px;background:linear-gradient(110deg,var(--tint),var(--paper));padding:16px 14px;border:1px solid var(--edge)}
+.how-to li:before{content:counter(step);display:grid;place-items:center;color:white;font-size:.8rem;font-weight:bold;background:var(--spot);border:2px solid var(--paper);border-radius:50%;width:21px;height:21px;position:absolute;left:9px;bottom:10px;z-index:1}
+.how-to .object{width:60px}
+.how-to p{font-size:1rem;line-height:1.5;color:var(--ink)}
+.student .chapter .iconbtn.small{z-index:2}
+.student .page-lesson .intro h1,.student .page-subject .intro h1{text-wrap:balance;max-width:30ch}
+.student .reading{padding:clamp(19px,3vw,36px)}
+.student .reading section{scroll-margin-top:calc(var(--bar) + 14px)}
+.student .reading .lede{font-size:1.13rem;line-height:1.56;color:var(--ink);padding:2px 0 4px 15px;border-left:3px solid var(--blue)}
+.student .reading li::marker{color:var(--blue)}
+.student .reading h2{letter-spacing:-.036em}
+.student .reading :is(section,.tinted){min-width:0}
+.student .reading table{font-variant-numeric:tabular-nums}
+@supports (animation-timeline:view()) and (timeline-scope:--chapter){
+ .student{timeline-scope:--chapter}
+ .page-lesson .reading{view-timeline:--chapter block;view-timeline-inset:var(--bar) 65px}
+ .student:has(.page-lesson) .appheader:after{position:absolute;content:"";inset:auto 0 -2px;height:3px;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--spot),var(--spot2));animation:reader-fill 1s linear both;animation-timeline:--chapter;animation-range:contain 0% contain 100%}
+ @keyframes reader-fill{to{transform:scaleX(1)}}
+}
+.student .page-subject .narrow .item:has(.grow){padding-block:12px}
+.student .page-subject .item .grow{min-height:50px}
+.student .page-lesson aside .panel:first-child{background:linear-gradient(160deg,color-mix(in srgb,var(--paper) 79%,var(--wash)),var(--paper) 54%)}
+.student .page-learn .chapter .cover-art{right:10%}
+@media(max-width:760px){
+ .student .page-learn .chapter .cover-art{right:10%;top:38%;width:min(30%,113px)}
+ .student .page-learn .chapter p{max-width:58%}
+ .student .page-learn .study-links{gap:8px}
+ .student .page-lesson .intro .textbtn{line-height:1.25;text-align:left}
+}
+@media(max-width:360px){
+ .how-to .object{width:45px}
+ .how-to li{padding:14px 10px;gap:9px}
+ .student .page-learn .chapter .cover-art{width:27%}
+}
