@@ -28,7 +28,7 @@ function subjectItem(s){
  let n=subjects.indexOf(s),a=countDone(s);return `<a class="panel subject lift" href="#subject/${s.id}"><div class="inline between">${bubble(symbols[n],n)}<small>Year ${s.yr}</small></div><h3>${e(s.name)}</h3><div><small>${a?a+' of ':''}${s.lessons.length} lessons${a?' complete':''}</small>${progress(a,s.lessons.length)}</div></a>`
 }
 function yearSubjects(y){return subjects.filter(s=>!+y||s.yr===+y).map(subjectItem).join('')}
-actions.year=n=>{$('[data-years]').innerHTML=years(+n,route!=='welcome');$('#yearSubjects').innerHTML=yearSubjects(+n);if(route==='learn'){arg=n;history.replaceState(null,'','#learn/'+n)}};
+actions.year=n=>{$('[data-years]').innerHTML=years(+n,route!=='welcome');$('#yearSubjects').innerHTML=yearSubjects(+n);$('[data-years] .on')?.focus({preventScroll:true});if(route==='learn'){arg=n;history.replaceState(null,'','#learn/'+n)}};
 function lessonItem(id){let l=L[id];return `<div class="item"><a class="grow inline" href="#lesson/${id}">${bubble(S.completed[id]?'CircleCheck':'BookOpen',S.completed[id]?2:0)}<div><b>${e(l.t)}</b><small>${S.completed[id]?'Completed · ':''}${lessonMin(id)} min · ${l.quiz.length} questions</small></div></a>${ico('bookmark:'+id,S.marks.includes(id)?'BookmarkCheck':'Bookmark',S.marks.includes(id)?'Remove bookmark':'Bookmark lesson')}</div>`}
 function referenceRows(w){
  const v=w.toLowerCase().trim(),terms=CM.gloss.filter(x=>x.join(' ').toLowerCase().includes(v));

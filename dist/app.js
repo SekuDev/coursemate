@@ -109,6 +109,11 @@ const models=[
  ['brain','Brain','sh-nervous',['Cerebrum','The largest region of the brain supports thought, movement, sensation and language.'],['Cerebellum','This structure helps coordinate precise movements and balance.'],'Cerebrum','4','lobes','Brain']
 ];
 let organ=0,observer;
+// A fine pulse trace crosses the study grid and finishes behind the model.
+function welcomeLines(){
+ const paths=Array.from({length:14},(_,i)=>`<path d="M-30 ${490+i*10}C340 ${620+i*6} 520 ${400+i*16} 830 ${520+i*7}S1250 ${430-i*15} 1490 ${256+i*10}"/>`).join('');
+ return `<svg class="welcome-lines" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true" fill="none"><g stroke="currentColor">${paths}</g></svg>`
+}
 const wave=()=>`<svg class="trace" viewBox="0 0 152 33" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18H14l4 -4 4 4h8l4 6 5 -22 5 28 4 -12h8q5 -11 10 0h18l4 -4 4 4h8l4 6 5 -22 5 28 4 -12h8q5 -11 10 0h16" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3"/></svg>`
 function illustration(){
  const [img,n,id,one,two,metric,value,unit,icon]=models[organ];
@@ -121,7 +126,7 @@ function illustration(){
  <div class="selector" role="group" aria-label="Explore anatomy">${models.map((m,i)=>btn('switchOrgan:'+i,m[1],m[8],i===organ?'chosen':'',`aria-pressed="${i===organ}"`)).join('')}</div>
  </div>`;
 }
-actions.switchOrgan=i=>{organ=+i;$('#display').innerHTML=illustration();$('.selector .chosen').focus({preventScroll:true})}
+actions.switchOrgan=i=>{if(organ===+i)return;organ=+i;$('#display').innerHTML=illustration();$('.selector .chosen').focus({preventScroll:true})}
 actions.detail=(i)=>{const m=models[organ],[n,p]=m[3+ +i];dialog(n,`<div class="artmini">${asset(m[0])}</div><p>${p}</p><div class="subtle">Illustrative model · ${sourceLink(m[0])}</div><div class="row">${go('lesson/'+m[2],'Open lesson','BookOpen','btn blue')}${btn('startlesson:'+m[2],'Take quiz','ListChecks','btn outlined')}</div>`)}
 actions.vital=()=>dialog(models[organ][5],`<p>${['At 72 beats per minute, how many beats would you count in 15 seconds if the rhythm were regular?','At 16 breaths per minute, how many complete breaths would you expect over 30 seconds at a steady rate?','Name the four main lobes in one cerebral hemisphere.'][organ]}</p><details class="faq"><summary>Reveal answer</summary><p>${['18 beats. Fifteen seconds is one quarter of a minute, so divide 72 by four.','8 breaths. A half-minute is half the time, so divide 16 by two.','Frontal, parietal, temporal and occipital lobes.'][organ]}</p></details><p class="subtle">Illustrative exercise. No sensor readings are taken.</p>${go('lesson/'+models[organ][2],'Study this topic','BookOpen','btn blue')}`)
 function sourceLink(k){return refs[k]?`<a class="source" rel="noopener noreferrer" target="_blank" href="${e(refs[k][1])}">${e(refs[k][0])} ${ic('ExternalLink',14)}</a>`:''}
@@ -134,20 +139,24 @@ function observeWelcome(){
  $$('#top,#tools,#subjects,#plans,#faq').forEach(n=>observer.observe(n))
 }
 views.welcome=()=>`<div class="sky" id="top">${portalNav()}
-<section class="hero wrap"><div class="copy">
-<div class="eyebrow">${ic('GraduationCap',19)} <span>For nursing students</span></div>
+${welcomeLines()}<section class="hero wrap" aria-label="CourseMate Nursing"><div class="copy">
+<div class="eyebrow">${ic('GraduationCap',18)} BS Nursing <i></i> Philippines</div>
 <h1>Study nursing.<br><em>Think clinically.</em></h1>
-<p>From your first anatomy class to the PNLE, build confidence with interactive lessons, clinical cases, and practice questions.</p>
-<div class="ctas">${go('home',S.history.length||S.last?'Continue studying':'Start learning free','BookOpen','btn blue')}${btn('sample','Try a quick quiz','CirclePlay','btn glass')}</div>
-<button class="install-entry" data-install-entry data-do="install">${ic('Download',17)} Install CourseMate ${ic('ChevronRight',15)}</button>
-<div class="numbers">${[[keys.length,'Lessons'],[num(bank.length),'Questions'],[cases.length,'Clinical cases']].map(([num,t])=>`<div><b>${num}</b><small>${t}</small></div>`).join('')}</div>
-</div><div id="display">${illustration()}</div></section></div>
-<section id="tools" class="wrap landtools">${section('Study tools',go('practice','View all tools','LayoutDashboard','textbtn'))}${tools()}</section>
-<section id="subjects" class="wrap landblock">${section('Your nursing curriculum',go('learn','All subjects','Library','textbtn'))}
-<div class="row filters" data-years>${years(1,false)}</div><div class="subjectgrid" id="yearSubjects">${yearSubjects(1)}</div></section>
-<section class="wrap landblock" id="plans"><h2>Choose your plan</h2>${planCards()}</section>
-<section id="faq" class="wrap landblock"><h2>Common questions</h2>
-${[['Can I use CourseMate offline?','After the study files have loaded on a supported browser, you can review lessons, answer questions, and take notes offline. Check the offline status in Settings. Accounts, external references, and payments need internet access.'],['Where is my progress saved?','Progress stays in this browser on this device. Make a backup in Settings before clearing site data or changing devices. Signing out keeps local study data on this device.'],['Is this an official PNLE reviewer?','CourseMate is an independent study aid. It includes an outline based on a Philippine PRC exam program and original practice items. Your program and official announcements take priority.'],['Can I use this during patient care?','Use CourseMate to study. Cases and calculations are classroom exercises. Check procedures and medication information with your instructor and current facility guidance. Never enter identifiable patient information.']].map(([t,a])=>`<details class="faq"><summary>${t}</summary><p>${a}</p></details>`).join('')}</section>
+<p>Explore anatomy, work through patient cases and practice for the PNLE. Start free, even without an account.</p>
+<div class="ctas">${go('home',S.history.length||S.last?'Continue':'Start studying','BookOpen','btn blue')}
+<button class="btn glass" data-install-entry data-do="install" aria-label="Install CourseMate">${ic('Download',18)} Install app</button></div>
+</div><div id="display" role="group" aria-label="Interactive anatomy">${illustration()}</div>
+<div class="model-note">${ic('MousePointerClick',16)} Choose an organ and tap a label to explore.</div>
+</section></div>
+<div class="wrap census">${[[subjects.length,'Subjects','Library'],[keys.length,'Lessons','BookOpen'],[num(bank.length),'Questions','ClipboardCheck'],[cases.length,'Clinical cases','Stethoscope']].map(([count,title,icon])=>`<div>${ic(icon,23)}<span><b>${count}</b><small>${title}</small></span></div>`).join('')}</div>
+<section id="tools" class="wrap landtools">${section('Study tools',go('practice','All tools','LayoutDashboard','textbtn'))}${tools()}
+<div class="trial"><div>${ic('CirclePlay',28)}<div><h3>Try a quick quiz</h3><p>Three questions with feedback after each answer.</p></div></div>${btn('sample','Start quiz '+ic('ChevronRight',17),'','btn blue')}</div></section>
+<section id="subjects" class="wrap landblock">${section('Curriculum',go('learn','All subjects','Library','textbtn'))}
+<div class="row filters" data-years role="group" aria-label="Year level">${years(1,false)}</div><div class="subjectgrid" id="yearSubjects">${yearSubjects(1)}</div></section>
+<section class="wrap landblock" id="plans"><h2>Choose your plan</h2><p class="plan-copy">Every lesson and practice tool is free. Plus gives you more room for cloud backups.</p>${planCards()}</section>
+<section id="faq" class="wrap landblock"><h2>Common questions</h2><div class="answers">
+${[['Can I use CourseMate offline?','After the study files have loaded on a supported browser, you can review lessons, answer questions, and take notes offline. Check the offline status in Settings. Accounts, external references, and payments need internet access.'],['Where is my progress saved?','Progress stays in this browser on this device. Make a backup in Settings before clearing site data or changing devices. Signing out keeps local study data on this device.'],['Is this an official PNLE reviewer?','CourseMate is an independent study aid. It includes an outline based on a Philippine PRC exam program and original practice items. Your program and official announcements take priority.'],['Can I use this during patient care?','Use CourseMate to study. Cases and calculations are classroom exercises. Check procedures and medication information with your instructor and current facility guidance. Never enter identifiable patient information.']].map(([t,a])=>`<details class="faq"><summary>${t}</summary><p>${a}</p></details>`).join('')}</div></section>
+<section class="wrap finish">${welcomeLines()}<div><h2>${S.last?'Pick up where you left off.':'Ready for your first lesson?'}</h2><p>${S.last?'Return to your study space to continue.':'Start with a topic from your year level.'}</p></div>${go(S.last?'home':'learn',S.last?'Continue studying':'Browse lessons','BookOpen','btn')}</section>
 <footer class="wrap inline between">${logo()}<small>© 2026 M.S.C.</small><div class="row">${btn('sources','Sources','','textbtn')}${btn('privacy','Privacy','','textbtn')}${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}</div></footer>`
 window.addEventListener('DOMContentLoaded',()=>{
  if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){history.replaceState(null,'',location.pathname+'#home');toast('Check your confirmation email, then sign in to your account.')}
