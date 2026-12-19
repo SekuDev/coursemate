@@ -69,16 +69,18 @@ function portalNav(){
  return `<header class="welcome-header"><div class="wrap inline between">${logo()}<nav class="links" aria-label="Main">${[['top','Overview'],['tools','Study tools'],['subjects','Curriculum'],['plans','Pricing'],['faq','FAQ']].map(([t,n])=>btn('scroll:'+t,n,'','jump '+(t==='top'?'selected':''))).join('')}</nav><div class="inline navend">${btn('account',cloudUser()?'Account':'Sign in','','textbtn signin')}${go('home',S.last||S.history.length?'Open app':'Get started','','btn blue compact')}${ico('menu','Menu','Menu','iconbtn mobmenu')}</div></div></header>`
 }
 actions.scroll=id=>{closeModal();document.getElementById(id)?.scrollIntoView({behavior:S.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})}
-actions.menu=()=>dialog('CourseMate',`<nav class="stack">${[['top','Overview'],['tools','Study tools'],['subjects','Curriculum'],['plans','Pricing'],['faq','FAQ']].map(([t,n])=>btn('scroll:'+t,n,'','btn outlined')).join('')}${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}</nav>`)
+actions.menu=()=>dialog('CourseMate',`<nav class="stack">${[['top','Overview'],['tools','Study tools'],['subjects','Curriculum'],['plans','Pricing'],['faq','FAQ']].map(([t,n])=>btn('scroll:'+t,n,'','btn outlined')).join('')}${go('settings','Settings','Settings','btn outlined')}${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}</nav>`)
 const navItems=[['home','Home','House'],['learn','Learn','BookOpen'],['practice','Practice','ClipboardCheck'],['lab','Skills lab','Stethoscope'],['planner','Planner','CalendarDays']];
 const active={saved:'learn',subject:'learn',lesson:'learn',reference:'learn',search:'learn',session:'practice',cards:'practice',case:'lab',cases:'lab',math:'lab',atlas:'lab',micro:'lab',skills:'lab',station:'lab',notes:'planner',focus:'planner',stats:'home',author:'practice',board:'practice'};
 function insideNav(){
  let nav=navItems.map(([to,name,n])=>go(to,name+'<span class="active-glass" aria-hidden="true"></span>',n,(active[route]||route)===to?'navlink current':'navlink')).join('');
- return `<header class="appheader"><div class="wrap inline between">${logo()}<nav class="inside">${nav}</nav><div class="inline navend">${S.timer?go('focus','<span data-timer>Focus</span>','Timer','tag'):''}${ico('search','Search','Search lessons, cases and terms')}${ico('quickAdd','Plus','Create a task, note or flashcard','iconbtn quick-add')}${btn('settings',S.name?e(S.name[0].toUpperCase()):ic('UserRound'),'','profile','aria-label="Profile and settings"')}</div></div></header><nav aria-label="Study navigation" class="bottom">${nav}</nav>`;
+ return `<header class="appheader"><div class="wrap inline between">${logo()}<nav class="inside">${nav}</nav><div class="inline navend">${S.timer?go('focus','<span data-timer>Focus</span>','Timer','tag'):''}${ico('search','Search','Search lessons, cases and terms')}${ico('quickAdd','Plus','Create a task, note or flashcard','iconbtn quick-add')}${btn('settings','Settings','Settings','settings-pill','aria-haspopup="dialog"')}</div></div></header><nav aria-label="Study navigation" class="bottom">${nav}</nav>`;
 }
 function render(stay=false){
  let old=scrollY,previous=route;closeModal();
  [route,arg='',tab='']=(location.hash.slice(1)||'welcome').split('/');
+ const openPanel=['settings','news'].includes(route)?route:'';
+ if(openPanel){route='home';history.replaceState(null,'','#home')}
  if(!Object.hasOwn(views,route))route='welcome';
  document.body.className=route==='welcome'?'landing':'student';
  appearance();Campus.apply();let h=route==='welcome'?'':insideNav();if(shellLayout!==h){
@@ -102,6 +104,8 @@ function render(stay=false){
  if(route==='search'||route==='learn'&&arg==='search')$('#search-all')?.focus({preventScroll:true});
  observer?.disconnect();if(route==='welcome')observeWelcome();
  updateTimer();if(route==='session')quizTick();
+ if(openPanel)actions[openPanel]();
+ Updates.sync();
 }
 window.addEventListener('hashchange',()=>render());
 actions.install=()=>Pulse.guide();
@@ -153,7 +157,7 @@ ${welcomeLines()}<section class="hero wrap" aria-label="CourseMate Nursing"><div
 </div><div id="display" role="group" aria-label="Interactive anatomy">${illustration()}</div>
 <div class="model-note">${ic('MousePointerClick',16)} Choose an organ and tap a label to explore.</div>
 </section></div>
-<div class="wrap census">${[[subjects.length,'Subjects','Library'],[keys.length,'Lessons','BookOpen'],[num(bank.length),'Questions','ClipboardCheck'],[cases.length,'Clinical cases','Stethoscope']].map(([count,title,icon])=>`<div>${ic(icon,23)}<span><b>${count}</b><small>${title}</small></span></div>`).join('')}</div>
+<div class="wrap census">${[[subjects.length,'Subjects','Library'],[keys.length,'Lessons','BookOpen'],[num(questionCount()),'Questions','ClipboardCheck'],[cases.length,'Clinical cases','Stethoscope']].map(([count,title,icon])=>`<div>${ic(icon,23)}<span><b>${count}</b><small>${title}</small></span></div>`).join('')}</div>
 <section id="tools" class="wrap landtools">${section('Study tools',go('practice','All tools','LayoutDashboard','textbtn'))}${tools()}
 <div class="trial"><div>${ic('CirclePlay',28)}<div><h3>Try a quick quiz</h3><p>Three questions with feedback after each answer.</p></div></div>${btn('sample','Start quiz '+ic('ChevronRight',17),'','btn blue')}</div></section>
 <section id="subjects" class="wrap landblock">${section('Curriculum',go('learn','All subjects','Library','textbtn'))}
@@ -162,7 +166,7 @@ ${welcomeLines()}<section class="hero wrap" aria-label="CourseMate Nursing"><div
 <section id="faq" class="wrap landblock"><h2>Common questions</h2><div class="answers">
 ${[['Can I use CourseMate offline?','After the study files have loaded on a supported browser, you can review lessons, answer questions, and take notes offline. Check the offline status in Settings. Accounts, external references, and payments need internet access.'],['Where is my progress saved?','Progress stays in this browser on this device. Make a backup in Settings before clearing site data or changing devices. Signing out keeps local study data on this device.'],['Is this an official PNLE reviewer?','CourseMate is an independent study aid. It includes an outline based on a Philippine PRC exam program and original practice items. Your program and official announcements take priority.'],['Can I use this during patient care?','Use CourseMate to study. Cases and calculations are classroom exercises. Check procedures and medication information with your instructor and current facility guidance. Never enter identifiable patient information.']].map(([t,a])=>`<details class="faq"><summary>${t}</summary><p>${a}</p></details>`).join('')}</div></section>
 <section class="wrap finish">${welcomeLines()}<div><h2>${S.last?'Pick up where you left off.':'Ready for your first lesson?'}</h2><p>${S.last?'Return to your study space to continue.':'Start with a topic from your year level.'}</p></div>${go(S.last?'home':'learn',S.last?'Continue studying':'Browse lessons','BookOpen','btn')}</section>
-<footer class="wrap inline between">${logo()}<small>© 2026 M.S.C.</small><div class="row">${btn('sources','Sources','','textbtn')}${btn('privacy','Privacy','','textbtn')}${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}</div></footer>`
+<footer class="wrap inline between">${logo()}<small>© 2026 M.S.C.</small><div class="row">${go('settings','Settings','Settings','textbtn')}${btn('sources','Sources','','textbtn')}${btn('privacy','Privacy','','textbtn')}${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}</div></footer>`
 window.addEventListener('DOMContentLoaded',()=>{
  if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){history.replaceState(null,'',location.pathname+'#home');toast('Check your confirmation email, then sign in to your account.')}
  if('scrollRestoration'in history)history.scrollRestoration='manual';

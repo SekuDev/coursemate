@@ -66,7 +66,7 @@ forms.auth=async v=>{
  if(epoch!==accountEpoch)return;
  if(reg&&!x?.access_token)return dialog('Check your email',`<p>Open the confirmation link in your inbox, then return here to sign in. If you already have an account, sign in directly.</p>${btn('auth:login','Sign in','LogIn','btn blue')}${go('home','Study now','BookOpen','btn soft')}`);
  keepSession(normalizeAuth(x,!!v.remember));accountEpoch++;nav('home');toast('Signed in');
- try{const s=await status();if(s.admin)toast('Owner access active. Open Profile, then Account.')}catch{toast('Signed in. Reopen Account to check your membership.')}
+ try{const s=await status();if(s.admin)toast('Owner access active. Open Settings, then Account.')}catch{toast('Signed in. Reopen Account to check your membership.')}
 };
 actions.logout=async()=>{const s=current;accountEpoch++;keepSession(null);render(true);try{await request('/auth/v1/logout?scope=local',{},s.token);toast('Signed out. Your local notes remain on this device.')}catch{toast('Signed out locally. Cloud sign-out was not confirmed.')}};
 function receipt(r,owner=false){

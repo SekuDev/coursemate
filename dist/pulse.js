@@ -69,7 +69,7 @@ const Pulse = (() => {
     dismissed = true;
     try { localStorage.setItem('cm.install.hidden','1'); } catch {}
     sync();
-    toast('You can install later from Profile.');
+    toast('You can install later from Settings.');
   }
   function pocket() {
     return installed || dismissed ? '' : '<aside class="pocket" data-install-entry><button data-do="install"><img src="media/mark.svg" alt=""><span>Install CourseMate<small>Open faster and study offline</small></span>'+ic('Download',19)+'</button>'+ico('hideInstall','X','Dismiss install reminder','iconbtn small')+'</aside>';

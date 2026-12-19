@@ -17,7 +17,7 @@ const accuracy=ids=>ids.reduce(([x,y],id)=>[x+(S.answers[id]?.good||0),y+(S.answ
 const help=key=>ico('help:'+key,'CircleHelp','How this works','iconbtn small');
 actions.help=key=>{const data={
  learn:['Find a lesson',['Pick a year or use the search box to find a lesson, clinical case or term.','Use Grid to browse by subject. Switch to List for longer titles.','Tap the bookmark beside a lesson to add it to Saved.']],
- home:['Your study plan',['Choose a year in your profile to focus the lesson list.','Complete a lesson, answer a question, or finish a recall card to count a study day.','Tap Weekly goal to see progress and topics to revisit.']],
+ home:['Your study plan',['Choose a year in Settings to focus the lesson list.','Complete a lesson, answer a question, or finish a recall card to count a study day.','Tap Weekly goal to see progress and topics to revisit.']],
  cards:['Spaced review',['Say your answer before revealing the back.','Again puts the card back into this session.','Got it moves the next review out by 1, 3, 7, 14, then 30 days.']],
  quiz:['Practice settings',['Choose a subject or all subjects.','Tutor mode explains each answer. Exam mode waits until the end.','Missed items return in your review queue until you answer correctly.']],
  math:['Dosage math',['Read the units in the prompt. Write a fraction with matching units.','Multiply and cancel shared units. Round only at the end.','Compare your answer to the worked solution. Use classroom examples only.']],
@@ -153,12 +153,13 @@ document.addEventListener('change',async ev=>{
  else restorePrompt(data)}catch{toast('Could not open this CourseMate Nursing file. Check its format and size.')}
 });
 actions.settings=()=>{
- dialog('My CourseMate',`<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
+ dialog('Settings',`${btn('news',ic('Sparkles',21)+'<span><b>What’s new</b><small>Version <span data-version></span></small></span>'+ic('ChevronRight',18),'','settings-news')}<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
  ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
  ${Campus.patterns()}
  <div class="pref-list">${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}</div>`,'Save settings')}
+ ${Updates.panel()}
  <div class="row">${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}`);
- showOffline()
+ Updates.sync();showOffline()
 };
 let updateWaiting=false;
 let offlineNote='Offline study needs a supported browser over HTTPS.';
@@ -168,7 +169,8 @@ async function registerStudyFiles(){
   displayOffline('Preparing offline study files…');
   setTimeout(()=>{if(offlineNote.startsWith('Preparing'))displayOffline('Offline access could not be confirmed. Reopen online to try again.')},30000);
   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-  navigator.serviceWorker.ready.then(()=>showOffline());const report=()=>{updateWaiting=!!(reg.waiting&&navigator.serviceWorker.controller);if(updateWaiting){const message='Update ready. Close all CourseMate windows to update.';if(offlineNote!==message&&!modal.open)toast(message);displayOffline(message)}else showOffline()};
+  Updates.attach(reg);
+  navigator.serviceWorker.ready.then(()=>showOffline());const report=()=>{updateWaiting=!!(reg.waiting&&navigator.serviceWorker.controller);if(updateWaiting){const message='Update ready. Open Settings and tap Update now.';if(offlineNote!==message&&!modal.open)toast(message);displayOffline(message)}else showOffline()};
   const watch=()=>{let job=reg.installing;if(job)job.addEventListener('statechange',()=>{if(job.state==='redundant'&&!reg.active)displayOffline('Study files did not finish downloading. Reopen online to retry.');else report()})};
   reg.addEventListener('updatefound',watch);watch();navigator.serviceWorker.addEventListener('controllerchange',report);report();
  }catch(err){console.warn('Offline registration',err.message);displayOffline('Offline study is unavailable in this browser. Open the HTTPS site in another browser to try again.')}

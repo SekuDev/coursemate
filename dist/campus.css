@@ -593,3 +593,106 @@ dialog>.particles{position:absolute}
  .how-to li{padding:14px 10px;gap:9px}
  .student .page-learn .chapter .cover-art{width:27%}
 }
+
+/* A named, always-visible entry for settings and release information. */
+.student .navend .settings-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:white;padding:10px 15px;min-height:44px;border-radius:24px;font-weight:700;font-size:.93rem;white-space:nowrap;position:relative;background:linear-gradient(136deg,color-mix(in srgb,var(--spot2) 40%,var(--spot)),var(--spot));box-shadow:inset 0 1px 1px #fff6,0 6px 16px -8px var(--spot);flex-shrink:0}
+.settings-pill svg{width:19px;transition:rotate .52s var(--spring)}
+.settings-pill:active svg,.settings-pill:hover svg{rotate:64deg}
+.student .appheader .navend{flex-shrink:0}
+.update-ready .settings-pill:after,.update-ready .settings-news:after{content:"";position:absolute;right:2px;top:0;border:2px solid var(--paper);border-radius:50%;width:12px;height:12px;background:#ff9b31}
+.news,.settings-news{display:flex;align-items:center;position:relative;border-radius:21px;gap:6px;padding:6px 8px;background:linear-gradient(116deg,color-mix(in srgb,var(--paper) 96%,#86f0ea),color-mix(in srgb,var(--paper) 77%,#79b7ff) 48%,color-mix(in srgb,var(--paper) 77%,#ad8aff));box-shadow:0 8px 20px -13px #1a367555,inset 0 1px #ffffff40;border:1px solid var(--edge);color:var(--ink);text-align:left}
+.news{margin-bottom:19px;animation:liftLabel .32s var(--ease) both}
+.news-open{display:flex;align-items:center;gap:12px;flex:1;text-align:left;line-height:1.25;min-width:0}
+.news-open b,.settings-news b{font-family:Headline,sans-serif;font-size:1rem;letter-spacing:-.028em}
+.news-open small,.settings-news small{display:flex;align-items:center;gap:4px;font-size:.845rem;margin-top:3px;color:var(--blue);font-weight:bold}
+.news-close{display:grid;place-items:center;width:44px;min-height:44px;color:var(--secondary);border-radius:50%;flex:none}
+.news-art{position:relative;display:grid;place-items:center;width:66px;flex:none}
+.news-art .object{width:56px;rotate:-10deg}
+.news-art svg{position:absolute;right:0;top:0;color:var(--blue);fill:var(--paper);animation:jumpin .52s var(--spring)}
+.settings-news{padding:12px 15px;gap:12px;width:100%}
+.settings-news>svg{color:var(--blue)}
+.settings-news>svg:last-child{margin-left:auto}
+.settings-news small{color:var(--secondary);font-weight:400}
+.news-hero{padding:24px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 98% 104%,#44d4f1,transparent 57%),linear-gradient(113deg,#0a1d65 4%,#243fd0 54%,#397dfc);color:white;border-radius:22px;box-shadow:inset 0 1px #ffffff6e,0 13px 22px -16px #2247c7a8}
+.news-hero .object{position:absolute;right:4%;width:31%;max-width:127px;top:52%;translate:0 -50%;rotate:9deg;filter:drop-shadow(4px 12px 10px #0616464d)}
+.news-hero :is(h3,h1){font-size:clamp(1.45rem,5.4vw,1.9rem);color:#fff;max-width:65%;line-height:1.13;letter-spacing:-.044em;text-wrap:balance}
+.news-hero p{margin-top:7px;color:#edf7ff;font-size:.9rem}
+.whats-new{display:grid;gap:13px}
+.whats-new>div{display:flex;align-items:center;gap:14px}
+.whats-new .object{width:54px}
+.whats-new p{font-size:.925rem;line-height:1.4;color:var(--secondary)}
+.update-panel{display:grid;gap:10px;padding:16px;border-radius:19px;background:var(--tint)}
+.update-panel .between{flex-wrap:wrap;gap:3px}
+.update-panel h3{font-size:1.02rem}
+.update-panel button.btn.soft{background:var(--paper);box-shadow:var(--lift)}
+.update-ready .update-panel button.btn.soft{color:white;background:var(--spot)}
+[data-update-status]:empty{display:none}
+.update-panel progress{display:block;appearance:none;width:100%;height:8px;border:0;border-radius:10px;overflow:hidden;accent-color:var(--spot)}
+.update-panel progress::-webkit-progress-bar{background:var(--line)}
+.update-panel progress::-webkit-progress-value{border-radius:10px;background:linear-gradient(110deg,var(--spot),#1ac3c7);transition:width .24s var(--ease)}
+.update-panel progress:indeterminate{background:linear-gradient(110deg,#2366eb,#65e4ec,#2366eb) 0 0 /220% 100%;animation:glint 1.15s linear infinite}
+.update-panel progress:indeterminate::-webkit-progress-bar{background:transparent}
+.updater{display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) 15px max(18px,env(safe-area-inset-bottom));min-height:100svh}
+.update-sheet{background:var(--paper);border-radius:33px;border:1px solid var(--edge);width:min(100%,460px);padding:9px;box-shadow:0 22px 74px -34px #122b856b}
+.update-sheet .news-hero{padding:24px 21px 28px;border-radius:24px}
+.update-sheet .news-hero .object{top:62%}
+.update-brand{display:inline-flex;align-items:center;gap:8px;color:white;font:700 1.24rem Headline,sans-serif;letter-spacing:-.05em;margin-bottom:26px}
+.update-body{padding:20px 13px 15px;display:grid;gap:12px}
+.update-body h2{font-size:1.29rem}
+.update-body p{margin-top:-6px}
+.update-body .btn{width:100%}
+.student .update-sheet :focus-visible{outline-offset:3px}
+[hidden]{display:none!important}
+@media(min-width:861px) and (max-width:1120px){
+ .student .appheader .wrap{width:96%;gap:5px}
+ .student .inside{gap:0}
+ .student .inside .navlink{padding-inline:10px}
+ .student .inside svg{display:none}
+ .student .appheader .navend{gap:2px}
+ .student .navend .settings-pill{font-size:14px;gap:5px;padding-inline:12px}
+}
+@media(max-width:760px){
+ .news{margin-bottom:14px;border-radius:19px;padding:6px}
+ .news-open{gap:8px}
+ .news-open b{font-size:.94rem}
+ .news-open small{font-size:.81rem}
+ .news-art{width:54px}
+ .news-art .object{width:49px}
+ .student .navend .settings-pill{font-size:14px;gap:5px;padding-inline:12px}
+ .student .appheader .wrap{gap:5px}
+ .student .news-hero{padding:19px}
+ .student .whats-new .object{width:46px}
+ .student .update-panel{padding:13px}
+}
+@media(max-width:414px){
+ .student .appheader .brand{font-size:1.2rem;gap:6px}
+ .student .appheader .wrap{gap:3px}
+ .student .appheader .navend{gap:0}
+ .student .navend .settings-pill{padding-inline:10px;font-size:13.5px}
+ .student .settings-pill svg{width:17px}
+ .large .student .appheader .brand{font-size:1.04rem}
+ .student .appheader .brand img{width:29px;height:29px}
+ .student .appheader:has(.tag) .brand img{display:none}
+}
+@media(max-width:374px){
+ .student .appheader .brand{font-size:1.05rem;gap:4px}
+ .student .appheader .brand img{width:27px;height:27px}
+ .large .student .appheader .brand{font-size:.94rem}
+ .student .appheader .navend .quick-add,.large .student .appheader .navend .quick-add{display:none}
+ .student .appheader .navend .tag{font-size:12px}
+ .student .news-open b{font-size:.88rem}
+ .news-art{width:44px}
+ .news-art .object{width:42px}
+ .news-close{width:40px}
+ .student .next-read .orb{right:-5%}
+ .news-hero p{font-size:.81rem}
+}
+@media(max-width:345px){
+ .student .appheader .brand{font-size:1rem}
+ .large .student .appheader .brand{font-size:.89rem}
+ .student .appheader:has(.tag) .brand{font-size:.93rem}
+ .student .appheader .navend .tag{padding-inline:3px}
+ .student .appheader .navend .settings-pill{padding-inline:9px}
+ .news-open b{font-size:14px}
+}
+@media print{.student .news{display:none}}

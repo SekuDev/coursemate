@@ -10,9 +10,9 @@ function studyDays(){
  const week=Array.from({length:7},(_,i)=>offset(i,start));
  const n=week.filter(d=>S.activity[d]).length,goal=S.target;
  return `<section class="week-card panel">
-  <div class="between"><a href="#stats" class="goal-caption" aria-label="Weekly goal, ${n} of ${goal} study days. View progress">
+  <div class="between"><a href="#stats" class="goal-caption" aria-label="Weekly goal, ${n} of ${goal} study day${goal===1?'':'s'}. View progress">
     <span class="goal-meter" style="--fill:${Math.min(100,n/goal*100)}%">${ic(n>=goal?'Check':'Target',23)}</span>
-    <div><h3>Weekly goal</h3><small><b class="pop-num">${n}</b> of ${goal} study days</small></div></a>
+    <div><h3>Weekly goal</h3><small><b class="pop-num">${n}</b> of ${goal} study day${goal===1?'':'s'}</small></div></a>
     <div class="inline">${ico('settings','Settings2','Change weekly goal')}${go('stats','','ChartNoAxesCombined','iconbtn stats-link').replace('href=', 'aria-label="View progress" href=')}</div>
   </div>
   <div class="week-days">${week.map(d=>btn('planDate:'+d,`<span>${nice(d,{weekday:'short'})}</span><b>${S.activity[d]?ic('Check',18):+d.slice(-2)}</b>`,'', (d===dayKey()?'now ':'')+(S.activity[d]?'did':''),`aria-label="Plan ${nice(d)}${S.activity[d]?', studied':''}"`)).join('')}</div>
@@ -28,7 +28,7 @@ function homePage(){
  const greeting=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  const art=model?asset(model[0],'featured-model'):portrait(({pharma:'meds',micro:'scope',terms:'quiz',ms1:'steth',ha:'steth'})[which[id].id]||'books','cover-art');
  const inProgress=S.last===id;
- return `<div class="hello">
+ return `${Updates.banner()}<div class="hello">
  <div><small>${ic(h<12?'Sunrise':h<18?'Sun':'Moon',17)}${nice(today,{weekday:'long',day:'numeric',month:'long'})}</small>
  <h1>${greeting}${S.name?', <em>'+e(S.name)+'</em>':''}</h1></div>
  <div class="inline">${go('focus',S.timer?'Timer':'Focus','Timer','btn focus-link')}${help('home')}</div></div>
@@ -43,8 +43,8 @@ function homePage(){
  </section>
  ${studyDays()}</div>
  ${section('Quick practice',go('practice','All tools','','textbtn'))}${shortcuts()}
- <div class="grid two below"><div>${section('Today’s plan',ico('addtask','Plus','Add task'))}<div class="stack">${pending.length?pending.slice(0,4).map(taskTile).join(''):tile('lesson/'+id,'BookOpen',L[id].t,'Suggested reading · '+lessonMin(id)+' min')}${tile('cards','Layers','Recall practice',dueCards().length+' cards due',1)}${go('planner','Open planner','Calendar','btn outlined')}</div></div>
- <div>${section('Study desk')}<div class="stack">${tile('notes','NotebookPen','Notebook',S.notes.length+' notes',2)}${tile('saved','Bookmark','Saved lessons',S.marks.length+' topics',3)}${tile('reference','Library','Reference desk','Terms, lab values and drug classes',4)}${tile('board','GraduationCap','PNLE review','Five practice areas and mock exams')}</div></div></div>
+ <div class="grid two below"><div>${section('Today’s plan',ico('addtask','Plus','Add task'))}<div class="stack">${pending.length?pending.slice(0,4).map(taskTile).join(''):tile('lesson/'+id,'BookOpen',L[id].t,'Suggested reading · '+lessonMin(id)+' min')}${tile('cards','Layers','Recall practice',dueCards().length+(dueCards().length===1?' card due':' cards due'),1)}${go('planner','Open planner','Calendar','btn outlined')}</div></div>
+ <div>${section('Study desk')}<div class="stack">${btn('settings',bubble('Settings',1)+'<div><h3>Settings</h3><small>Profile, appearance and updates</small></div>','','item lift')}${tile('notes','NotebookPen','Notebook',S.notes.length+(S.notes.length===1?' note':' notes'),2)}${tile('saved','Bookmark','Saved lessons',S.marks.length+(S.marks.length===1?' topic':' topics'),3)}${tile('reference','Library','Reference desk','Terms, lab values and drug classes',4)}${tile('board','GraduationCap','PNLE review','Five practice areas and mock exams')}</div></div></div>
  ${Pulse.pocket()}`
 }
 
@@ -165,7 +165,8 @@ function plannerPage(){
  const list=S.tasks.filter(x=>x.date===chosenDay),done=list.filter(t=>t.done).length;
  const start=offset(-((new Date(chosenDay+'T12:00').getDay()+6)%7),chosenDay);
  const days=S.exam?Math.round((new Date(S.exam)-new Date(dayKey()))/86400000):null;
- const summary=list.length?done+' of '+list.length+' tasks complete':'Nothing scheduled';
+ const otherTasks=S.tasks.filter(t=>t.date!==chosenDay);
+ const summary=list.length?done+' of '+list.length+(list.length===1?' task complete':' tasks complete'):'Nothing scheduled';
  const next=nextLesson();
  return chapter('Planner',nice(chosenDay,{weekday:'long',month:'short',day:'numeric'}),'calendar',help('plan'),
  btn('addtask','New task','Plus','cover-link add-plan'))+`<div class="split schedule">
@@ -178,9 +179,9 @@ function plannerPage(){
  ${btn('addtask:'+next,'Plan this lesson','CalendarPlus','btn soft')}</div>`}
  </section>
  <div class="stack extras">
- <div class="panel stack countdown">${portrait('timer')}<h3>${days==null?'Exam countdown':days===0?'Exam day':days<0?'Exam date passed':days+' days to go'}</h3>${form('exam',fields('date','Exam date','type="date" max="9998-12-31"',S.exam),'Save date','soft')}</div>
- ${tile('focus','Timer','Focus timer',S.focus+' minutes completed',1)}${tile('notes','NotebookPen','Notebook',S.notes.length+' notes',2)}${tile('stats','ChartColumn','Study history','See your progress',3)}</div></div>
- ${S.tasks.length?' <div class="below">'+section('All tasks')+'<div class="grid two">'+[...S.tasks].sort((a,b)=>a.date.localeCompare(b.date)).map(taskTile).join('')+'</div></div>':''}`;
+ <div class="panel stack countdown">${portrait('timer')}<h3>${days==null?'Exam countdown':days===0?'Exam day':days<0?'Exam date passed':days+(days===1?' day to go':' days to go')}</h3>${form('exam',fields('date','Exam date','type="date" max="9998-12-31"',S.exam),'Save date','soft')}</div>
+ ${tile('focus','Timer','Focus timer',S.focus+' minutes completed',1)}${tile('notes','NotebookPen','Notebook',S.notes.length+(S.notes.length===1?' note':' notes'),2)}${tile('stats','ChartColumn','Study history','See your progress',3)}</div></div>
+ ${otherTasks.length?' <div class="below">'+section('Other dates')+'<div class="grid two">'+otherTasks.sort((a,b)=>a.date.localeCompare(b.date)).map(taskTile).join('')+'</div></div>':''}`;
 }
 actions.quickAdd=()=>{
  dialog('Create',`<div class="create-menu">${[['addtask','New task','calendar'],['note','New note','books'],['newcard','Flashcard','cards']].map(([key,title,art])=>btn(key,portrait(art)+'<b>'+title+'</b>','','create-item')).join('')}</div>`);

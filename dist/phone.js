@@ -1,8 +1,8 @@
 'use strict';
 const nav=document.querySelector('nav'),screens=document.querySelector('main');
-const sets=[['home','learn','practice'],['lab','planner','chooser'],['lesson/sh-heart','session','settings'],['focus','stats','cards'],['welcome','reference','practice'],['home'],['settings'],['practice'],['planner'],['lab']];
+const sets=[['home','learn','practice'],['lab','planner','chooser'],['lesson/sh-heart','session','settings'],['focus','stats','cards'],['welcome','reference','practice'],['home'],['settings'],['practice'],['planner'],['lab'],['news','settings','home']];
 const widths=[390,320,360,430,768,1024];
-let selected=5,width=390;
+let selected=0,width=390;
 function choice(title,fn){
  let b=document.createElement('button');b.textContent=title;b.onclick=()=>{fn();draw()};nav.append(b)
 }
