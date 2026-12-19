@@ -3,7 +3,21 @@
 const portrait = (art, cl='') => `<span aria-hidden="true" class="object ${cl} art-${art}"></span>`;
 const ribbon = () => `<svg class="ribbons" viewBox="0 0 560 202" preserveAspectRatio="none" aria-hidden="true" fill="none">${Array.from({length:12},(_,i)=>`<path d="M-8 ${89+i*6} C195 ${245+i*4} 230 ${46+i*14} 403 ${143+i*5} Q515 ${205-i*6} 580 ${20+i*7}"/>`).join('')}</svg>`;
 function chapter(title,subtitle,art,controls='',link=''){
- return `<section class="chapter" data-tilt>${ribbon()}<div><h1>${title}</h1><p>${subtitle}</p>${link}</div>${portrait(art,'cover-art')}${controls}</section>`
+ const heading=`<h1>${title}</h1>`;
+ if(art==='books')return `<section class="scene library-head"><div>${heading}<p>${subtitle}</p>${progress(totalDone(),keys.length)}</div><div class="bookplate">${portrait('books','cover-art')}</div>${controls}${link}</section>`;
+ if(art==='quiz'){
+  const [right,n]=accuracy(Object.keys(S.answers));
+  const records=S.history.filter(x=>x.type==='Quiz'||x.type==='Exam').slice(0,8).reverse();
+  return `<section class="scene practice-head"><div>${heading}${go('stats',n?right+' of '+n+' correct':'View results','ChartNoAxesCombined','results-link')}</div>
+  <a href="#stats" class="tally" aria-label="Recent quiz scores">${Array.from({length:8},(_,i)=>{const r=records[i];return `<i style="--height:${r?Math.round(100*r.right/Math.max(1,r.total)):0}%"></i>`}).join('')}<b>${n?pct(right,n):'No attempts yet'}</b></a>${controls}</section>`
+ }
+ if(art==='calendar')return `<section class="scene date-head"><div class="paper-date"><b>${nice(chosenDay,{month:'short'})}</b><strong>${+chosenDay.slice(-2)}</strong></div><div>${heading}<p>${nice(chosenDay,{weekday:'long'})}</p></div>${link}${controls}</section>`;
+ return `<section class="scene clinic-head">${ribbon()}<div>${heading}<p>${cases.length} cases · ${CM.skills.length} skills guides</p></div>${portrait('steth','cover-art')}${controls}</section>`
+}
+function traceArt(){
+ return `<svg viewBox="0 0 220 220" class="scan" aria-hidden="true" fill="none" stroke="currentColor">
+ <circle cx="110" cy="110" r="102" stroke-dasharray="1 5" stroke-width="5"/><circle cx="110" cy="110" r="92"/><circle cx="110" cy="110" r="84" stroke-width="3" stroke-dasharray="40 92"/>
+ <path d="M2 110h17m182 0h17M110 2v17m0 182v17" stroke-width="2"/></svg>`
 }
 function studyDays(){
  const start=offset(-((new Date().getDay()+6)%7));
@@ -35,7 +49,7 @@ function homePage(){
  ${S.session?`<div class="panel between resume"><div><small>In progress</small><b>${e(S.session.title)}</b></div>${go('session','Resume','Play','btn blue')}</div>`:''}
  <div class="desk-grid">
  <section class="next-read" data-tilt>
-  ${ribbon()}<div class="orb" aria-hidden="true"></div>${art}
+  ${traceArt()}${art}<div class="lesson-wave" aria-hidden="true">${wave()}</div>
   <div class="lesson-info"><span>${ic('BookOpen',16)}${inProgress?'Continue reading':'Up next'}</span>
    <h2>${e(L[id].t)}</h2><p>${e(which[id].name)}</p>
    <div class="start-row">${go('lesson/'+id,inProgress?'Resume':'Start lesson','Play','btn')}<small>${ic('Clock',15)}${lessonMin(id)} min</small></div>
@@ -115,7 +129,7 @@ function practicePage(){
  ${radioSet('size','Questions',[5,10,20,50,100].map(n=>[n,n]),10)}
  ${radioSet('mode','Mode',[['quiz','Tutor','GraduationCap'],['exam','Timed exam','Timer']],'quiz')}
  <label id="duration" hidden>Time limit in minutes<input name="minutes" required type="number" disabled min="1" max="180" value="15"></label>
- <label class="check"><input name="adaptive" type="checkbox" checked>Prioritize missed and new questions</label>
+ <label class="check priority"><input name="adaptive" type="checkbox" checked>Prioritize missed and new questions</label>
  <small id="pool-count" aria-live="polite">${num(questionCount())} available. Feedback after each answer.</small>`,'Start quiz')}
  </div>
  <div class="stack quiz-more">${tile('board','GraduationCap','PNLE review','Practice by exam area',1)}
@@ -131,6 +145,11 @@ function refreshQuiz(){
  form.elements.minutes.disabled=!exam;
  const available=questionCount($('#pool').value);
  const n=Math.min(available,+form.elements.size.value);
+ for(const f of form.querySelectorAll('.option-group>div')){
+  const selected=Array.from(f.children).findIndex(l=>l.querySelector('input').checked);
+  f.style.setProperty('--choices',f.children.length);
+  f.style.setProperty('--choice',selected)
+ }
  $('#pool-count').textContent=num(available)+' available. '+(exam?'Feedback at the end.':'Feedback after each answer.');
  $('button[type=submit]',form).textContent=(exam?'Start exam':'Start quiz')+' · '+n+(n===1?' question':' questions');
 }

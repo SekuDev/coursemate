@@ -1,7 +1,7 @@
 'use strict';
 // Also used by /update, which opens even when an older CourseMate app shell is cached.
 const Updates=(()=>{
- const build='2026.12.19.2',seenKey='cm.release.seen';
+ const build='2026.12.19.3',seenKey='cm.release.seen';
  const standalone=document.querySelector('#standalone-update');
  const worker=navigator.serviceWorker;
  let reg,observed,checking=false,applying=false,changed=false,seen=false;
@@ -67,7 +67,7 @@ const Updates=(()=>{
    else if(progress!==null&&reg?.installing)bar.value=progress;
    else bar.removeAttribute('value')
   }
-  for(const title of document.querySelectorAll('[data-release-title]'))title.textContent=changed?'Update complete':waiting()?'Update ready':'Meet the new CourseMate';
+  for(const title of document.querySelectorAll('[data-release-title]'))title.textContent=changed?'Update complete':waiting()?'Update ready':'Inside this update';
   for(const title of document.querySelectorAll('[data-release-action]'))title.textContent=changed?'Reopen the app':waiting()?'View update':'See what’s new';
   for(const title of document.querySelectorAll('[data-release-banner]'))title.hidden=seen||waiting()||changed||!!(reg?.installing&&worker?.controller);
   for(const el of document.querySelectorAll('[data-hide-news]'))el.hidden=waiting()||changed;
@@ -86,7 +86,7 @@ const Updates=(()=>{
     <button type="button" data-update-button class="btn blue" data-do="runUpdate">Update now</button>
    </section><aside class="news" data-release-banner ${seen&&!waiting()&&!changed?'hidden':''}><button type="button" class="news-open" data-do="news">
    <span class="news-art">${portrait('cards')}${ic('Sparkles',18)}</span>
-   <span><b data-release-title>Meet the new CourseMate</b><small><span data-release-action>See what’s new</span>${ic('ChevronRight',15)}</small></span>
+   <span><b data-release-title>Inside this update</b><small><span data-release-action>See what’s new</span>${ic('ChevronRight',15)}</small></span>
    </button>${ico('hideNews','X','Dismiss this announcement','news-close').replace('type="button"','type="button" data-hide-news')}</aside>`
  }
  function panel(){
@@ -99,6 +99,8 @@ const Updates=(()=>{
  function news(){
   dialog('What’s new',`<div class="news-hero">${ribbon()}${portrait('books')}<h3>A new look for CourseMate</h3><p>December 19, 2026</p></div>
   <div class="whats-new">${[
+   ['books','A new opening','Replay the pulse and turning pages from Settings. Each study tab now has its own layout.'],
+   ['quiz','Practice history','Check your recent accuracy before starting a quiz.'],
    ['timer','Automatic updates','Check for a new version in Settings or let CourseMate update on Home. A checkmark confirms when the new version starts.'],
    ['cards','Home and Learn','Jump back into a lesson, open a quiz or switch between a list and a grid.'],
    ['quiz','Practice','Search subjects, pick a question count and choose Tutor or Timed exam.'],

@@ -159,7 +159,7 @@ document.addEventListener('change',async ev=>{
  else restorePrompt(data)}catch{toast('Could not open this CourseMate Nursing file. Check its format and size.')}
 });
 actions.settings=()=>{
- dialog('Settings',`${Updates.panel()}${btn('news',ic('Sparkles',21)+'<span><b>What’s new</b><small>Version <span data-version></span></small></span>'+ic('ChevronRight',18),'','settings-news')}<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
+ dialog('Settings',`${Updates.panel()}${btn('replayOpening','Replay opening','Play','btn outlined')}${btn('news',ic('Sparkles',21)+'<span><b>What’s new</b><small>Version <span data-version></span></small></span>'+ic('ChevronRight',18),'','settings-news')}<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
  ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
  ${Campus.patterns()}
  <div class="pref-list">${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}</div>`,'Save settings')}
