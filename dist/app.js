@@ -64,6 +64,7 @@ function feedback(success=false){
  }catch{}
 }
 document.addEventListener('click',async ev=>{
+ if(sliding && ev.target.closest("button,a,input,summary"))sliding.skipTransition();
  const b=ev.target.closest('[data-do],a[href^="#"]');if(!b||b.disabled)return;
  if(b.matches('a')){if(b.classList.contains('navlink'))feedback();if(b.hash==='#content'){ev.preventDefault();main.focus();return}if(modal.open)closeModal();if(b.hash===location.hash){ev.preventDefault();render()}return}
  const [name,...values]=b.dataset.do.split(':');if(!actions[name])return;

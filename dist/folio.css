@@ -154,3 +154,6 @@ html{scroll-padding-block:90px 114px}
 @media(max-width:600px){.student .date-head .add-plan{margin-top:34px}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.student .mini-tool:hover .object{transform:translateY(-6px) rotate(7deg) scale(1.08)}.student .mini-tool:first-child:hover .object{transform:translateY(-6px) rotate(-12deg) scale(1.12);filter:drop-shadow(3px 3px 0 #abcdfa) drop-shadow(4px 4px 0 #639be1)}}
 
+/* Keep the fixed controls interactive while the study page turns. */
+html[data-travel]::view-transition,html[data-travel]::view-transition-group(reading-room),html[data-travel]::view-transition-image-pair(reading-room),html[data-travel]::view-transition-old(reading-room),html[data-travel]::view-transition-new(reading-room){pointer-events:none}
+

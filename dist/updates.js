@@ -1,7 +1,7 @@
 'use strict';
 // Also used by /update, which opens even when an older CourseMate app shell is cached.
 const Updates=(()=>{
- const build='2026.12.19.3',seenKey='cm.release.seen';
+ const build='2026.12.19.4',seenKey='cm.release.seen';
  const standalone=document.querySelector('#standalone-update');
  const worker=navigator.serviceWorker;
  let reg,observed,checking=false,applying=false,changed=false,seen=false;
