@@ -84,7 +84,7 @@ views.reference=()=>{
  return intro('Reference desk','Study definitions and examples. Confirm clinical values and abbreviations with your facility.',btn('sources','Reading list','Library','btn soft'))+`<div class="row filters">${[['terms','Terms'],['drugs','Drug classes'],['labs','Lab values']].map(([i,n])=>go('reference/'+i,n,'','chip '+(mode===i?'on':''))).join('')}</div>${mode==='labs'?`<div class="grid two">${CM.labs.slice(0,5).map(([n,r])=>`<div class="panel stack"><h3>${e(n)}</h3>${table([['Test','Example range'],...r])}</div>`).join('')}</div>`:filterInput('Filter by name or meaning')+`<div class="grid two">${rows.map(([n,d])=>`<div data-match="${e((n+' '+d).toLowerCase())}" class="item"><div><b>${e(n)}</b><p>${e(d)}</p></div></div>`).join('')}</div>`}`
 };
 function weekly(){const start=offset(-((new Date().getDay()+6)%7)),days=Array.from({length:7},(_,i)=>offset(i,start)),count=days.filter(d=>S.activity[d]).length;
- return `<div class="panel stack week"><div class="inline between"><h3>Weekly goal</h3>${ico('settings','Settings2','Change your goal','iconbtn small')}</div><div class="pace"><div class="dial" style="--portion:${Math.min(100,count/S.target*100)}%" aria-hidden="true">${ic(count>=S.target?'Check':'Target',24)}</div><div><b class="big">${count}</b> / ${S.target} study days${progress(Math.min(count,S.target),S.target)}</div></div><div class="days">${days.map(d=>`<span class="${S.activity[d]?'did':''} ${d===dayKey()?'today':''}">${nice(d,{weekday:'narrow'})}<b>${S.activity[d]?ic('Check',16):+d.slice(-2)}</b></span>`).join('')}</div>${go('stats','View progress','ChartColumn','textbtn')}</div>`;
+ return `<div class="panel stack week"><div class="inline between"><h3>Weekly goal</h3>${ico('settings:goal','Settings2','Change your goal','iconbtn small')}</div><div class="pace"><div class="dial" style="--portion:${Math.min(100,count/S.target*100)}%" aria-hidden="true">${ic(count>=S.target?'Check':'Target',24)}</div><div><b class="big">${count}</b> / ${S.target} study days${progress(Math.min(count,S.target),S.target)}</div></div><div class="days">${days.map(d=>`<span class="${S.activity[d]?'did':''} ${d===dayKey()?'today':''}">${nice(d,{weekday:'narrow'})}<b>${S.activity[d]?ic('Check',16):+d.slice(-2)}</b></span>`).join('')}</div>${go('stats','View progress','ChartColumn','textbtn')}</div>`;
 }
 function nextLesson(){return (S.last&&!S.completed[S.last]?S.last:'')||(!S.yr&&!S.completed['sh-heart']?'sh-heart':keys.find(i=>(!S.yr||S.yr===which[i].yr)&&!S.completed[i]))||keys.find(i=>!S.completed[i])||'sh-heart'}
 views.home=()=>homePage();
@@ -158,13 +158,16 @@ document.addEventListener('change',async ev=>{
  if(t.id==='testFile'){if(!validQuiz(data))throw Error();S.tests.unshift({id:UUID(),title:data.title,qs:data.qs});save();render(true);toast('Quiz imported')}
  else restorePrompt(data)}catch{toast('Could not open this CourseMate Nursing file. Check its format and size.')}
 });
-actions.settings=()=>{
- dialog('Settings',`${Updates.panel()}${btn('replayOpening','Replay opening','Play','btn outlined')}${btn('news',ic('Sparkles',21)+'<span><b>What’s new</b><small>Version <span data-version></span></small></span>'+ic('ChevronRight',18),'','settings-news')}<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
- ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
+actions.settings=(mode)=>{
+ dialog('Settings',`<div class="preferences"><div class="account-bar">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
+ <details class="pref-group" ${document.documentElement.classList.contains('update-ready')?'open':''}><summary>${ic('Download',20)}App updates${ic('ChevronDown',18)}</summary>${Updates.panel()}</details>
+ <div class="app-links">${btn('replayOpening','Replay opening','Play','textbtn')}${btn('news','What’s new','BookOpen','textbtn')}</div>
+ ${form('settings',`<details class="pref-group"><summary>${ic('UserRound',20)}Profile and study goals${ic('ChevronDown',18)}</summary><div class="stack">${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div></div></details>
  ${Campus.patterns()}
  <div class="pref-list">${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}</div>`,'Save settings')}
 
- <div class="row">${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}`);
+ <details class="pref-group"><summary>${ic('Lock',20)}Privacy and offline access${ic('ChevronDown',18)}</summary><div class="row">${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}</details></div>`);
+ if(mode==='goal'){const group=modal.querySelector?.('#settings details');if(group)group.open=true}
  Updates.sync();showOffline()
 };
 let updateWaiting=false;
@@ -176,7 +179,7 @@ async function registerStudyFiles(){
   setTimeout(()=>{if(offlineNote.startsWith('Preparing'))displayOffline('Offline access could not be confirmed. Reopen online to try again.')},30000);
   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
   Updates.attach(reg);
-  navigator.serviceWorker.ready.then(()=>showOffline());const report=()=>{updateWaiting=!!(reg.waiting&&navigator.serviceWorker.controller);if(updateWaiting){const message='Update ready. Open Settings and tap Update now.';if(offlineNote!==message&&!modal.open)toast(message);displayOffline(message)}else showOffline()};
+  navigator.serviceWorker.ready.then(()=>showOffline());const report=()=>{updateWaiting=!!(reg.waiting&&navigator.serviceWorker.controller);if(updateWaiting){const message='Update ready. Open App updates in Settings.';if(offlineNote!==message&&!modal.open)toast(message);displayOffline(message)}else showOffline()};
   const watch=()=>{let job=reg.installing;if(job)job.addEventListener('statechange',()=>{if(job.state==='redundant'&&!reg.active)displayOffline('Study files did not finish downloading. Reopen online to retry.');else report()})};
   reg.addEventListener('updatefound',watch);watch();navigator.serviceWorker.addEventListener('controllerchange',report);report();
  }catch(err){console.warn('Offline registration',err.message);displayOffline('Offline study is unavailable in this browser. Open the HTTPS site in another browser to try again.')}

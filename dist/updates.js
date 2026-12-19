@@ -1,7 +1,7 @@
 'use strict';
 // Also used by /update, which opens even when an older CourseMate app shell is cached.
 const Updates=(()=>{
- const build='2026.12.19.4',seenKey='cm.release.seen';
+ const build='2026.12.19.5',seenKey='cm.release.seen';
  const standalone=document.querySelector('#standalone-update');
  const worker=navigator.serviceWorker;
  let reg,observed,checking=false,applying=false,changed=false,seen=false;
@@ -84,28 +84,21 @@ const Updates=(()=>{
     <span role="status" data-update-status></span><small data-stage hidden></small><progress data-download max="1" aria-label="Update progress"></progress>
     <div data-delay hidden><small>Applying automatically in 6 seconds</small><i></i>${btn('delayUpdate','Later','','textbtn')}</div>
     <button type="button" data-update-button class="btn blue" data-do="runUpdate">Update now</button>
-   </section><aside class="news" data-release-banner ${seen&&!waiting()&&!changed?'hidden':''}><button type="button" class="news-open" data-do="news">
-   <span class="news-art">${portrait('cards')}${ic('Sparkles',18)}</span>
-   <span><b data-release-title>Inside this update</b><small><span data-release-action>See what’s new</span>${ic('ChevronRight',15)}</small></span>
-   </button>${ico('hideNews','X','Dismiss this announcement','news-close').replace('type="button"','type="button" data-hide-news')}</aside>`
+   </section>`
  }
  function panel(){
   return `<section class="update-panel"><div class="between"><h3>App updates</h3><small>Version <span data-version>${build}</span></small></div>
     <small data-saved-status></small><div class="pref-list"><label class="check"><input type="checkbox" data-auto-update ${auto?'checked':''}>Automatic updates</label></div>
-    <small>Apply updates on Home when no study session or timer is running.</small>
+    <small>Updates wait until you’re on Home and your session or timer has ended.</small>
     <small data-update-status role="status"></small><small data-stage hidden></small><progress data-download max="1" hidden aria-label="Update progress"></progress>
     <button type="button" data-update-button class="btn soft" data-do="runUpdate">Check for updates</button></section>`
  }
  function news(){
   dialog('What’s new',`<div class="news-hero">${ribbon()}${portrait('books')}<h3>A new look for CourseMate</h3><p>December 19, 2026</p></div>
   <div class="whats-new">${[
-   ['books','A new opening','Replay the pulse and turning pages from Settings. Each study tab now has its own layout.'],
-   ['quiz','Practice history','Check your recent accuracy before starting a quiz.'],
-   ['timer','Automatic updates','Check for a new version in Settings or let CourseMate update on Home. A checkmark confirms when the new version starts.'],
-   ['cards','Home and Learn','Jump back into a lesson, open a quiz or switch between a list and a grid.'],
-   ['quiz','Practice','Search subjects, pick a question count and choose Tutor or Timed exam.'],
-   ['steth','Skills lab and Planner','Explore the illustrated tools and add a suggested lesson to your week.'],
-   ['calendar','Make it yours','Open Settings at the top right for 22 backgrounds, dark mode, text size and motion.']
+   ['books','Settings','Tap the gear at the top left to change your profile, background or study preferences.'],
+   ['calendar','Today’s plan','Tap Create on Home to add a task, note or flashcard.'],
+   ['timer','Opening animation','Watch the pulse draw across the book. Tap to skip or replay it in Settings.']
   ].map(([art,title,copy])=>`<div>${portrait(art)}<div><b>${title}</b><p>${copy}</p></div></div>`).join('')}</div>
   ${panel()}${btn('settings','Open Settings','Settings','btn blue')}`);
   hide()
