@@ -64,6 +64,7 @@ function feedback(success=false){
  }catch{}
 }
 document.addEventListener('click',async ev=>{
+ if(sliding && ev.target.closest("button,a,input,summary"))sliding.skipTransition();
  const b=ev.target.closest('[data-do],a[href^="#"]');if(!b||b.disabled)return;
  if(b.matches('a')){if(b.classList.contains('navlink'))feedback();if(b.hash==='#content'){ev.preventDefault();main.focus();return}if(modal.open)closeModal();if(b.hash===location.hash){ev.preventDefault();render()}return}
  const [name,...values]=b.dataset.do.split(':');if(!actions[name])return;
@@ -88,7 +89,7 @@ const navItems=[['home','Home','House'],['learn','Learn','BookOpen'],['practice'
 const active={saved:'learn',subject:'learn',lesson:'learn',reference:'learn',search:'learn',session:'practice',cards:'practice',case:'lab',cases:'lab',math:'lab',atlas:'lab',micro:'lab',skills:'lab',station:'lab',notes:'planner',focus:'planner',stats:'home',author:'practice',board:'practice'};
 function insideNav(){
  let nav=navItems.map(([to,name,n])=>go(to,name+'<span class="active-glass" aria-hidden="true"></span>',n,(active[route]||route)===to?'navlink current':'navlink')).join('');
- return `<header class="appheader"><div class="wrap inline between">${logo()}<nav class="inside">${nav}</nav><div class="inline navend">${S.timer?go('focus','<span data-timer>Focus</span>','Timer','tag'):''}${ico('search','Search','Search lessons, cases and terms')}${ico('quickAdd','Plus','Create a task, note or flashcard','iconbtn quick-add')}${btn('settings','Settings','Settings','settings-pill','aria-haspopup="dialog"')}</div></div></header><nav aria-label="Study navigation" class="bottom">${nav}</nav>`;
+ return `<header class="appheader"><div class="wrap inline between">${btn('settings','','Settings','settings-pill','title="Settings" aria-label="Settings" aria-haspopup="dialog"')}${logo()}<nav class="inside">${nav}</nav><div class="inline navend">${S.timer?go('focus','<span data-timer>Focus</span>','Timer','tag'):''}${ico('search','Search','Search lessons, cases and terms')}</div></div></header><nav aria-label="Study navigation" class="bottom">${nav}</nav>`;
 }
 function render(stay=false){
  let old=scrollY,previous=route;closeModal();
@@ -133,7 +134,7 @@ window.addEventListener('hashchange',()=>{
  const target=location.hash;
  const transit=sliding=document.startViewTransition(()=>{if(location.hash===target)render()});
  transit.ready.catch(()=>{});
- transit.finished.finally(()=>{if(sliding===transit){delete html.dataset.travel;sliding=null}})
+ transit.finished.catch(()=>{}).finally(()=>{if(sliding===transit){delete html.dataset.travel;sliding=null}})
 });
 let openingCopy;
 actions.replayOpening=()=>{
@@ -142,7 +143,7 @@ actions.replayOpening=()=>{
  stage.classList.add('replay');document.body.append(stage);
  function end(){stage.classList.add('away');stage.inert=true;setTimeout(()=>stage.remove(),390);document.removeEventListener('keydown',end)}
  stage.addEventListener('pointerdown',end,{once:true});document.addEventListener('keydown',end,{once:true});
- setTimeout(end,Motion.on()?2450:1050)
+ setTimeout(end,Motion.on()?3350:1050)
 };
 actions.install=()=>Pulse.guide();
 actions.device=device=>{Pulse.guide(device);modal.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
