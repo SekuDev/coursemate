@@ -88,10 +88,16 @@ function weekly(){const start=offset(-((new Date().getDay()+6)%7)),days=Array.fr
 }
 function nextLesson(){return (S.last&&!S.completed[S.last]?S.last:'')||(!S.yr&&!S.completed['sh-heart']?'sh-heart':keys.find(i=>(!S.yr||S.yr===which[i].yr)&&!S.completed[i]))||keys.find(i=>!S.completed[i])||'sh-heart'}
 views.home=()=>homePage();
+function activityMonth(){
+ const days=Array.from({length:28},(_,i)=>offset(i-27));
+ const n=days.filter(d=>S.activity[d]).length;
+ return `<section class="panel activity-month"><div class="between"><h3>Last 28 days</h3><b>${n} study day${n===1?'':'s'}</b></div>
+ <div>${days.map(d=>btn('planDate:'+d,+d.slice(-2),'',S.activity[d]?'studied':'',`aria-label="${nice(d)}${S.activity[d]?', studied':''}. Open planner"`)).join('')}</div><small>Highlighted dates are study days. Tap a date to open Planner.</small></section>`
+}
 views.stats=()=>{
  const [g,n]=accuracy(Object.keys(S.answers));let rows=subjects.map(s=>[s,...accuracy(groupPool(s.id))]).filter(x=>x[2]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]);
  return intro('Progress','Based on this browser’s study history.',btn('retry','Review misses ('+missed().length+')','RotateCcw','btn blue'))+`<div class="metrics">${[['Lessons completed',totalDone()+'/'+keys.length],['Questions answered',n],['Accuracy',pct(g,n)],['Focus minutes',S.focus]].map(([t,v])=>`<div class="panel"><small>${t}</small><h2>${v}</h2></div>`).join('')}</div>
- <div class="grid two below"><div>${section('Subjects to revisit')}<div class="stack">${rows.map(([s,g,n])=>`<div class="panel stack"><b>${e(s.name)}</b>${progress(g,n)}<div class="between"><small>${g} of ${n} right · ${pct(g,n)}</small>${btn('subjectquiz:'+s.id,'Practice','','textbtn')}</div></div>`).join('')||empty('No subject scores yet','Complete a lesson quiz to find strengths and areas to revisit.','Target',go('practice','Practice','ListChecks','btn blue'))}</div></div><div>${section('Recent sessions')}<div class="stack">${S.history.slice(0,25).map(x=>`<div class="item"><div><b>${e(x.title)}</b><small>${e(x.type)} · ${nice(x.date)}</small></div><b>${x.right}/${x.total}</b></div>`).join('')||weekly()}</div></div></div>`
+ ${activityMonth()}<div class="grid two below"><div>${section('Subjects to revisit')}<div class="stack">${rows.map(([s,g,n])=>`<div class="panel stack"><b>${e(s.name)}</b>${progress(g,n)}<div class="between"><small>${g} of ${n} right · ${pct(g,n)}</small>${btn('subjectquiz:'+s.id,'Practice','','textbtn')}</div></div>`).join('')||empty('No subject scores yet','Complete a lesson quiz to find strengths and areas to revisit.','Target',go('practice','Practice','ListChecks','btn blue'))}</div></div><div>${section('Recent sessions')}<div class="stack">${S.history.slice(0,25).map(x=>`<div class="item"><div><b>${e(x.title)}</b><small>${e(x.type)} · ${nice(x.date)}</small></div><b>${x.right}/${x.total}</b></div>`).join('')||weekly()}</div></div></div>`
 };
 
 
@@ -153,11 +159,11 @@ document.addEventListener('change',async ev=>{
  else restorePrompt(data)}catch{toast('Could not open this CourseMate Nursing file. Check its format and size.')}
 });
 actions.settings=()=>{
- dialog('Settings',`${btn('news',ic('Sparkles',21)+'<span><b>What’s new</b><small>Version <span data-version></span></small></span>'+ic('ChevronRight',18),'','settings-news')}<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
+ dialog('Settings',`${Updates.panel()}${btn('news',ic('Sparkles',21)+'<span><b>What’s new</b><small>Version <span data-version></span></small></span>'+ic('ChevronRight',18),'','settings-news')}<div class="row">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
  ${form('settings',`${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div>
  ${Campus.patterns()}
  <div class="pref-list">${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}</div>`,'Save settings')}
- ${Updates.panel()}
+
  <div class="row">${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}`);
  Updates.sync();showOffline()
 };
