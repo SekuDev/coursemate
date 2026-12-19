@@ -45,9 +45,23 @@ const actions={close:closeModal},forms={},views={};
 let shellLayout='',route='welcome',arg='',tab='',lock=false;
 function nav(path){closeModal();if(location.hash==='#'+path)render();else location.hash=path}
 function appearance(){document.documentElement.dataset.theme=route==='welcome'?'light':S.theme;document.documentElement.classList.toggle('still',!S.motion);document.documentElement.classList.toggle('large',route!=='welcome'&&S.large)}
+let toneContext,lastFeedback=0;
 function feedback(success=false){
- if(S.haptics&&navigator.vibrate&&navigator.userActivation?.isActive)navigator.vibrate(success?[10,32,14]:7);
- if(S.sound&&success)try{const a=new AudioContext();const tone=a.createOscillator(),vol=a.createGain();tone.connect(vol);vol.connect(a.destination);tone.frequency.value=675;tone.frequency.setValueAtTime(895,a.currentTime+.07);vol.gain.value=.045;vol.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.3);tone.start();tone.stop(a.currentTime+.31);tone.onended=()=>a.close()}catch{}
+ const stamp=Date.now();if(document.hidden||stamp-lastFeedback<70&&!success)return;
+ lastFeedback=stamp;
+ try{if(S.haptics&&navigator.userActivation?.isActive)navigator.vibrate?.(success?[10,32,14]:7)}catch{}
+ if(!S.sound||!success)return;
+ try{
+  const a=toneContext??=new (window.AudioContext||window.webkitAudioContext)();
+  const play=()=>{
+   if(!S.sound||document.hidden||Date.now()-stamp>300)return;
+   const tone=a.createOscillator(),gain=a.createGain(),t=a.currentTime;
+   tone.frequency.setValueAtTime(660,t);tone.frequency.exponentialRampToValueAtTime(880,t+.085);
+   gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+.013);gain.gain.exponentialRampToValueAtTime(.0001,t+.24);
+   tone.connect(gain);gain.connect(a.destination);tone.onended=()=>{tone.disconnect();gain.disconnect()};tone.start(t);tone.stop(t+.25)
+  };
+  if(a.state==='suspended')a.resume().then(play).catch(()=>{});else play()
+ }catch{}
 }
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('[data-do],a[href^="#"]');if(!b||b.disabled)return;
@@ -107,7 +121,29 @@ function render(stay=false){
  if(openPanel)actions[openPanel]();
  Updates.sync();
 }
-window.addEventListener('hashchange',()=>render());
+let sliding;
+window.addEventListener('hashchange',()=>{
+ const dest=location.hash.slice(1).split('/')[0];
+ const order=['home','learn','practice','lab','planner'];
+ const from=order.indexOf(active[route]||route),to=order.indexOf(active[dest]||dest);
+ const html=document.documentElement;
+ sliding?.skipTransition();
+ if(!document.startViewTransition||!Motion.on()||html.classList.contains('lite')||from<0||to<0||to===from||modal.open){render();return}
+ html.dataset.travel=to>from?'forward':'back';
+ const target=location.hash;
+ const transit=sliding=document.startViewTransition(()=>{if(location.hash===target)render()});
+ transit.ready.catch(()=>{});
+ transit.finished.finally(()=>{if(sliding===transit){delete html.dataset.travel;sliding=null}})
+});
+let openingCopy;
+actions.replayOpening=()=>{
+ closeModal();if(!openingCopy||document.querySelector('#launch'))return;
+ const stage=openingCopy.cloneNode(true);
+ stage.classList.add('replay');document.body.append(stage);
+ function end(){stage.classList.add('away');stage.inert=true;setTimeout(()=>stage.remove(),390);document.removeEventListener('keydown',end)}
+ stage.addEventListener('pointerdown',end,{once:true});document.addEventListener('keydown',end,{once:true});
+ setTimeout(end,Motion.on()?2450:1050)
+};
 actions.install=()=>Pulse.guide();
 actions.device=device=>{Pulse.guide(device);modal.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
 actions.nativeInstall=Pulse.request;
@@ -170,7 +206,7 @@ ${[['Can I use CourseMate offline?','After the study files have loaded on a supp
 window.addEventListener('DOMContentLoaded',()=>{
  if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){history.replaceState(null,'',location.pathname+'#home');toast('Check your confirmation email, then sign in to your account.')}
  if('scrollRestoration'in history)history.scrollRestoration='manual';
- render();Pulse.reveal();setInterval(()=>{updateTimer();quizTick()},1000);
+ openingCopy=$('#launch')?.cloneNode(true);render();Pulse.reveal();setInterval(()=>{updateTimer();quizTick()},1000);
  if('serviceWorker'in navigator&&location.protocol!=='file:')registerStudyFiles();
  if(!storeOK)toast('Local storage is unavailable. Your progress may be temporary.');
 });

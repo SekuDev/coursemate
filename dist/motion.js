@@ -45,10 +45,17 @@ const Motion=(()=>{
  const smooth='cubic-bezier(.18,.8,.23,1)';
  const spring='cubic-bezier(.21,.86,.34,1.26)';
  let light=!!navigator.connection?.saveData||navigator.deviceMemory<3;
- const on=()=>S.motion&&!quiet.matches;
+ const running=new Set();
+ const on=()=>S.motion&&!quiet.matches&&!document.hidden;
+ function stop(){for(const a of running)a.cancel();running.clear()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ quiet.addEventListener?.('change',()=>{if(quiet.matches)stop()});
  const animate=(el,frames,duration=260,easing=smooth,delay=0)=>{
   if(!el?.animate||!on())return;
-  return el.animate(frames,{duration:light?Math.min(160,duration):duration,easing,delay:light?0:delay,fill:'backwards'})
+  try{const a=el.animate(frames,{duration:light?Math.min(160,duration):duration,easing,delay:light?0:delay,fill:'backwards'});
+   if(a?.finished){running.add(a);a.finished.then(()=>running.delete(a),()=>running.delete(a))}
+   return a
+  }catch{return}
  };
  function pop(el){
   animate(el,[{transform:'scale(.88,1.04)'},{transform:'scale(1.08,.96)',offset:.45},{transform:'scale(1)'}],315)
@@ -121,18 +128,18 @@ const Motion=(()=>{
  }
  function enter(prev,next,stay){
   if(light)document.documentElement.classList.add('lite');
-  if(stay||!on()||!main.animate)return;
+  if(!on()){stop();return}if(stay||!main.animate)return;stop();
   const rank=p=>navItems.findIndex(([id])=>id===(active[p]||p));
   const from=rank(prev),to=rank(next);
   if(next!=='welcome'){
    main.getAnimations().forEach(a=>a.cancel());
    const dir=Math.sign(to-from);
-   if(!light)animate(main,[{translate:dir*12+'px 8px',opacity:.78},{translate:'0 0',opacity:1}],265);
+   if(!light&&!document.documentElement.dataset.travel)animate(main,[{translate:dir*12+'px 9px'},{translate:'0 1px',offset:.56},{translate:'0 0'}],345);
    if(!light){
     const art=$('.cover-art,.featured-model',main);
-    animate(art,[{translate:'10px 12px',rotate:'-6deg',scale:'.93'},{translate:'-2px -3px',rotate:'1deg',scale:'1.01',offset:.78},{translate:'0 0',rotate:'0deg',scale:'1'}],480);
+    animate(art,[{transform:'translate(10px,12px) rotate(-6deg) scale(.93)'},{transform:'translate(-2px,-3px) rotate(1deg)',offset:.78},{transform:'none'}],525);
     flow($('.shortcuts,.shelves,.lab-grid,.quiz-more,.week-view .calendar',main));
-    const headline=$('.chapter h1,.hello h1,.intro h1',main);
+    const headline=$('.scene h1,.hello h1,.intro h1',main);
     animate(headline,[{clipPath:'inset(0 68% -8% 0)'},{clipPath:'inset(0 -3% -8% 0)'}],315)
    }
   }

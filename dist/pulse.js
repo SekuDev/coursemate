@@ -77,7 +77,7 @@ const Pulse = (() => {
   function reveal() {
     const cover = document.getElementById('launch');
     if (!cover) return;
-    const delay = root.classList.contains('brief') ? 0 : Math.max(0,1450-(performance.now()-started));
+    const delay = root.classList.contains('brief') ? 0 : Math.max(0,2270-(performance.now()-started));
     const finish = () => {
       if (!cover.isConnected) return;
       cover.classList.add('away');
