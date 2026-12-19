@@ -225,3 +225,145 @@ html[data-travel]::view-transition,html[data-travel]::view-transition-group(read
  html:not(.still) .opening strong{animation-delay:1.14s;animation-duration:.86s}
  html:not(.still) .opening span{animation-delay:1.65s;animation-duration:.79s}
 }
+.student .appheader .settings-pill{border:0}
+.student .clear-day{color:var(--secondary);margin:4px 0 16px}
+.student .goal-caption>svg{color:var(--secondary);flex:none}
+.student .quiz-more{align-content:start}
+@media(max-width:370px){.student .clinic-head .cover-art{translate:-8px 6px}.student .goal-caption>svg{display:none}}
+
+/* Optical surfaces. Only the fixed controls and the active sheet sample the backdrop. */
+:root{
+ --face:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,DM,sans-serif;
+ --display:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,Headline,sans-serif;
+ --film:linear-gradient(145deg,#ffffffc9,#ffffff66 59%,#ffffffa6);
+ --rim:#ffffffde;--shine:#ffffffdb;--shadowline:#27355f12;
+ --lens:inset 0 1.5px 1px var(--shine),inset 0 -1px 1px var(--shadowline),0 0 0 .6px var(--shadowline),0 12px 32px -17px #253f733d;
+ --air:#ecf4ff;--ice:#a4d9fc;--mist:#c4c2ff;--pearl:#ffffff;
+}
+:root[data-theme=dark]{
+ --film:linear-gradient(132deg,#293a58d9,#132039bf 57%,#182644e8);
+ --rim:#def2ff2e;--shine:#e0fcff2e;--shadowline:#02081f52;
+ --air:#081022;--ice:#0a456e;--mist:#302857;--pearl:#152139
+}
+body.student,.student :is(input,button,select,textarea,summary,.navlink,.btn,.tag,.textbtn){font-family:var(--face);font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+.student :is(h1,h2,h3,h4,.brand),.student .appheader .brand,.student :is(.scene,.hello) h1,.student .modalhead h2,.student .hello h1 em,#launch .opening :is(strong,em){
+ font-family:var(--display);font-style:normal;font-weight:720;letter-spacing:-.038em;font-optical-sizing:auto}
+.student .hello h1 em{color:var(--blue);font-size:inherit}
+.student .app .scene h1{font-size:clamp(1.65rem,7.6vw,2.7rem);letter-spacing:-.047em}
+.student .app :is(h2,h3){font-weight:680;letter-spacing:-.028em}
+.student .app .lesson-info h2{font-weight:720;letter-spacing:-.036em;text-wrap:balance}
+.student .app .hello h1{letter-spacing:-.041em;line-height:1.18}
+.student .hello small{font-weight:520}
+.student .appheader .brand{font-weight:735;letter-spacing:-.046em}
+.student{background:var(--air);--lift:var(--lens);--shadow:var(--lens);--rad:28px}
+.student:before,[data-theme=dark] .student:before{opacity:1;background:
+ radial-gradient(ellipse 114% 50% at 98% -3%,color-mix(in srgb,var(--spot2) 38%,var(--pearl)),transparent 90%),
+ radial-gradient(ellipse 105% 47% at -20% 36%,var(--ice),transparent 88%),
+ radial-gradient(ellipse 120% 55% at 115% 83%,var(--mist),transparent 90%),var(--air)}
+.student:after{opacity:.12}
+.student #shell{position:relative;z-index:35}
+.student .appheader,.lite .student .appheader{background:linear-gradient(to bottom,color-mix(in srgb,var(--air) 82%,transparent),color-mix(in srgb,var(--air) 48%,transparent));border:0;backdrop-filter:blur(20px) saturate(155%);box-shadow:0 1px var(--shadowline)}
+.student .appheader :is(.settings-pill,.navend [data-do=search]),.student .hello .focus-link,.student .hello .iconbtn.small,.student .scene .iconbtn.small,.student .week-card .iconbtn,.student .modalhead .iconbtn{
+ background:var(--film);border:1px solid var(--rim);color:var(--ink);box-shadow:var(--lens);border-radius:999px}
+.student .hello .iconbtn.small,.student .scene .iconbtn.small{width:44px;height:44px}
+.student .hello .inline{gap:6px}
+.student .hello .focus-link{color:var(--blue);min-height:44px}
+.student .bottom,.lite .student .bottom{border-radius:46px;border:1px solid var(--rim);background:var(--film),color-mix(in srgb,var(--air) 50%,transparent);box-shadow:inset 0 2px 2px var(--shine),inset 0 -2px 3px var(--shadowline),0 7px 25px #112a572b,0 0 0 .6px var(--shadowline);backdrop-filter:blur(23px) saturate(180%);padding:5px;overflow:hidden;z-index:50}
+.student .bottom .navlink{border-radius:36px;font-weight:580;letter-spacing:-.02em;color:var(--secondary)}
+.student .bottom .navlink.current{font-weight:700}
+.student .bottom .navlink.current .active-glass{background:linear-gradient(158deg,var(--shine),transparent 48%),color-mix(in srgb,var(--spot2) 20%,transparent);border:1px solid var(--rim);box-shadow:var(--lens)}
+.student .bottom .navlink.current .active-glass:after{content:none}
+.student .bottom .navlink.current svg{fill:color-mix(in srgb,var(--spot2) 18%,transparent);stroke-width:2.2}
+.student .app :is(.panel,.mini-tool,.shelves:not(.shelf-grid),.shelf-grid .shelf-row,.organ-link,.case-picks a,.item:not(.stack .item),.resume,.tinted,.search,.week-card,.configure,.week-view){
+ background:var(--film),color-mix(in srgb,var(--paper) 23%,transparent);border:1px solid var(--rim);box-shadow:var(--lens)}
+.student .app :is(.shelves:not(.shelf-grid),.panel){border-radius:28px}
+.student .app :is(.desk-lists>div>.stack,.quiz-more,.lab-lower .stack){background:var(--film);padding:0 15px;border-radius:26px;border:1px solid var(--rim);box-shadow:var(--lens)}
+.student .app :is(.desk-lists,.quiz-more,.lab-lower) .item:last-child{border-bottom:0}
+.student .desk-lists .stack>.btn{margin:12px 0}
+.student .app .scene,.student .app .next-read{border-radius:31px;box-shadow:var(--lens);border:1px solid var(--rim)}
+.student .app .scene{background:var(--film),radial-gradient(ellipse at 90% 95%,color-mix(in srgb,var(--spot2) 50%,transparent),transparent 70%);color:var(--ink)}
+.student .app .scene p{color:var(--secondary);font-weight:500}
+.student .app .scene:before{opacity:.23;mask-image:linear-gradient(105deg,transparent 38%,#000)}
+.student .app .scene .iconbtn.small{top:10px;right:10px;translate:none;z-index:4}
+.student .app .library-head{padding:20px 18px 10px;grid-template-columns:minmax(0,1fr) 33%}
+.student .library-head .bookplate .object{width:78%;right:22%;rotate:0deg}
+.student .app .library-head .study-links{gap:9px;margin:15px -7px 0;border:0;padding:0}
+.student .library-head .study-links a.cover-link{border:1px solid var(--rim)!important;border-radius:24px;background:var(--film);box-shadow:var(--lens);font-weight:620}
+.student .app .practice-head,.student .app .clinic-head{min-height:128px;padding:18px 60px 18px 20px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.student .app .scene:is(.practice-head,.clinic-head) .object{position:static;translate:none;rotate:0deg;width:clamp(64px,22vw,105px);flex-shrink:0}
+.student .clinic-head p{max-width:none}
+.student .clinic-head .ribbons{opacity:.35}
+.student .practice-head .results-link,.student .tally b{color:var(--blue)}
+.student .tally i{background:color-mix(in srgb,var(--spot2) 16%,transparent)}
+.student .tally i:after{background:var(--blue)}
+.student .app .lab-grid{margin:14px 0 0;gap:13px}
+.student .lab-piece{border:1px solid var(--rim);border-radius:27px;box-shadow:var(--lens);background:var(--film),radial-gradient(ellipse at 20% 0,color-mix(in srgb,var(--tile) 68%,transparent),transparent 85%)}
+.student .lab-piece>span:last-child{background:var(--film);border:1px solid var(--rim);box-shadow:var(--lens);width:27px;height:27px;top:10px;right:10px}
+.student .lab-piece :is(img,.object){align-self:flex-start;margin-left:5%;rotate:-3deg}
+.student .app .date-head{display:flex;padding:18px 56px 18px 19px;gap:16px;min-height:110px}
+.student .date-head .paper-date{rotate:0deg;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #8a360627}
+.student .day-label{gap:8px}
+.student .day-label .add-plan{border-radius:25px;min-height:44px;white-space:nowrap;padding:9px 15px;flex:none}
+.student .day-label small:empty{display:none}
+.student .app .calendar button:not(.on){background:transparent}
+.student .app .calendar button.on,.student .btn.blue,.student .years .chip.on,.student .option-group>div:before{background:linear-gradient(163deg,#ffffff38,transparent 50%),var(--spot);color:#fff;box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 2px #04133419,0 4px 12px color-mix(in srgb,var(--spot) 22%,transparent)}
+.student :is(.btn,.choose-pool,.years,.option-group>div,.years .chip,.option-group>div:before){border-radius:999px}
+.student .app :is(.years,.option-group>div,.choose-pool,.suggestion){background:color-mix(in srgb,var(--paper) 55%,transparent);border:1px solid var(--rim);box-shadow:inset 0 1px 3px var(--shadowline)}
+.student .app .week-days button:not(.now,.did) b{background:transparent}
+.student .week-card .goal-meter{background-color:transparent}
+.student .app .next-read{background:radial-gradient(ellipse 56% 85% at 95% 10%,#76cdff,transparent 83%),radial-gradient(ellipse 65% 110% at 89% 103%,#554fe6,transparent 86%),linear-gradient(115deg,#051a4a,#0942a6 60%,#0684ef);box-shadow:inset 0 2px 2px #fff5,0 10px 24px -10px #0738885c;border-color:#ffffff95}
+.student .app .next-read .scan{display:none}
+.student .app .next-read:after{content:"";position:absolute;z-index:-2;width:44%;right:1%;top:47%;translate:0 -50%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 28% 12%,#ffffff65,transparent 31%),linear-gradient(145deg,#ffffff16,#69ecff26);box-shadow:inset 2px 2px 3px #fff9,inset -3px -4px 6px #a3fcff78,0 0 0 8px #fff1,0 0 0 9px #efffff24,0 18px 35px #03174a33}
+.student .lesson-info .start-row .btn{background:linear-gradient(145deg,#fff,#d9efff);color:#092e75;border:1px solid #fff;box-shadow:0 5px 18px #041a4f33,inset 0 -2px 4px #4a9aff33}
+.student .app .mini-tool{border-radius:23px}
+.student .modalhead{z-index:6;background:color-mix(in srgb,var(--paper) 76%,transparent);backdrop-filter:blur(18px)}
+.student dialog{background:var(--film),color-mix(in srgb,var(--air) 86%,transparent);border:1px solid var(--rim);color:var(--ink);box-shadow:var(--lens),0 20px 60px #06143855}
+.student dialog::backdrop{backdrop-filter:blur(8px);background:#09183252}
+.student dialog[open]{animation:sheetFloat .32s cubic-bezier(.18,.86,.28,1)}
+@keyframes sheetFloat{from{transform:translateY(42px) scale(.976);opacity:.55}to{transform:none;opacity:1}}
+.student .preferences :is(.pref-group,.pref-list,.surface-picker){background:color-mix(in srgb,var(--paper) 68%,transparent);border:1px solid var(--rim);box-shadow:var(--lens);border-radius:22px}
+.student .preferences .pref-group .pref-list{background:none;box-shadow:none;border:0}
+.student .preferences .check{min-height:52px}
+.student .preferences .pref-list input:checked{background:#168853}
+.student .preferences .pref-list input{cursor:pointer}
+.student .preferences .save-state{font-size:.87rem;color:var(--secondary);text-align:center}
+.student .preferences .save-state[data-error=yes]{color:var(--bad)}
+.student .preferences .account-bar button{border-radius:21px}
+.student .preferences .pref-group summary{min-height:56px}
+.student .preferences :is(summary,label,button){touch-action:manipulation}
+.student .preferences #settings details[open] .grid{grid-template-columns:1fr}
+.student .preferences #settings>.btn{position:sticky;bottom:8px;z-index:2}
+.student .preferences .surface-picker input{scroll-margin-block:165px 80px}
+.student .preferences .surface-picker .surface-preview{position:relative}
+.student .preferences details[open] summary{color:var(--blue)}
+.student :is(button,.navlink,.lab-piece,.mini-tool,.shelf-row,.btn):active{scale:.964}
+.student .app{overflow:visible}
+html{overflow-x:clip;scroll-padding-bottom:110px}
+@media(max-width:860px){
+ .student .app{padding-bottom:calc(127px + env(safe-area-inset-bottom))}
+ .student{--bar:66px}
+ .student .appheader .brand{font-size:1.23rem}
+ .student .bottom .navlink{min-height:58px;font-size:clamp(11px,3vw,13px)}
+ .student .appheader .wrap{width:calc(100% - 30px)}
+ .student .app .hello{margin:5px 0 16px}
+ .student .app .hello small{font-size:.81rem}
+ .student .app .hello .focus-link{font-size:.85rem;padding:7px 11px}
+ .student .calendar button{min-height:64px}
+}
+@media(max-width:389px){
+ .student .app .hello .focus-link,.large .student .app .hello .focus-link{width:44px;font-size:0;padding:0;gap:0}
+ .student .app .hello h1{font-size:1.44rem}
+ .student .app .clinic-head p{font-size:.84rem}
+ .student .app .clinic-head,.student .app .practice-head{padding-left:15px;padding-right:50px}
+ .student .app .library-head .bookplate .object{right:27%;width:85%}
+ .student .app .scene h1{font-size:1.6rem}
+ .student .day-label .add-plan{padding-inline:11px;font-size:.86rem}
+}
+@media(max-width:355px){
+ .student .bottom .navlink{font-size:10.8px}
+ .student .app .scene:is(.clinic-head,.practice-head) .object{width:52px}
+ .student .app .hello .inline{gap:3px}
+ .student .app .hello h1{font-size:1.25rem}
+}
+@media(prefers-reduced-transparency:reduce){.student :is(.appheader,.bottom,dialog,.panel){background:var(--paper)!important;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.student *,.student *:before,.student *:after{transition:none!important;animation:none!important}}

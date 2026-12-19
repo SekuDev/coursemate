@@ -9,9 +9,9 @@ function chapter(title,subtitle,art,controls='',link=''){
   const [right,n]=accuracy(Object.keys(S.answers));
   const records=S.history.filter(x=>x.type==='Quiz'||x.type==='Exam').slice(0,8).reverse();
   return `<section class="scene practice-head"><div>${heading}${go('stats',n?right+' of '+n+' correct':'View results','ChartNoAxesCombined','results-link')}</div>
-  <a href="#stats" class="tally" aria-label="Recent quiz scores">${Array.from({length:8},(_,i)=>{const r=records[i];return `<i style="--height:${r?Math.round(100*r.right/Math.max(1,r.total)):0}%"></i>`}).join('')}<b>${n?pct(right,n):'No quizzes yet'}</b></a>${controls}</section>`
+  ${!records.length?portrait('quiz','cover-art'):`<a href="#stats" class="tally"  aria-label="Recent quiz scores">${Array.from({length:8},(_,i)=>{const r=records[i];return `<i style="--height:${r?Math.round(100*r.right/Math.max(1,r.total)):0}%"></i>`}).join('')}<b>${n?pct(right,n):'No quizzes yet'}</b></a>`}${controls}</section>`
  }
- if(art==='calendar')return `<section class="scene date-head"><div class="paper-date"><b>${nice(chosenDay,{month:'short'})}</b><strong>${+chosenDay.slice(-2)}</strong></div><div>${heading}<p>${nice(chosenDay,{weekday:'long'})}</p></div>${link}${controls}</section>`;
+ if(art==='calendar')return `<section class="scene date-head"><div class="paper-date"><b>${nice(chosenDay,{month:'short'})}</b><strong>${+chosenDay.slice(-2)}</strong></div><div>${heading}<p>${nice(chosenDay,{weekday:'long'})}</p></div>${controls}</section>`;
  return `<section class="scene clinic-head">${ribbon()}<div>${heading}<p>${cases.length} cases · ${CM.skills.length} checklists</p></div>${portrait('steth','cover-art')}${controls}</section>`
 }
 function traceArt(){
@@ -26,7 +26,7 @@ function studyDays(){
  return `<section class="week-card panel">
   <div class="between"><a href="#stats" class="goal-caption" aria-label="Weekly goal, ${n} of ${goal} study day${goal===1?'':'s'}. View progress">
     <span class="goal-meter" style="--fill:${Math.min(100,n/goal*100)}%">${ic(n>=goal?'Check':'Target',23)}</span>
-    <div><h3>Weekly goal</h3><small><b class="pop-num">${n}</b> of ${goal} study day${goal===1?'':'s'}</small></div></a>
+    <div><h3>Weekly goal</h3><small><b class="pop-num">${n}</b> of ${goal} study day${goal===1?'':'s'}</small></div>${ic('ChevronRight',16)}</a>
     <div class="inline">${ico('settings:goal','Settings2','Change weekly goal')}</div>
   </div>
   <div class="week-days">${week.map(d=>btn('planDate:'+d,`<span>${nice(d,{weekday:'short'})}</span><b>${S.activity[d]?ic('Check',18):+d.slice(-2)}</b>`,'', (d===dayKey()?'now ':'')+(S.activity[d]?'did':''),`aria-label="Plan ${nice(d)}${S.activity[d]?', studied':''}"`)).join('')}</div>
@@ -57,7 +57,7 @@ function homePage(){
  </section>
  ${studyDays()}</div>
  ${section('Quick practice')}${shortcuts()}
- <div class="grid two below desk-lists"><div>${section('Today’s plan',btn('quickAdd','Create','Plus','textbtn'))}<div class="stack">${pending.length?pending.slice(0,4).map(taskTile).join(''):''}${tile('cards','Layers','Flashcards',dueCards().length+(dueCards().length===1?' card due':' cards due'),1)}${go('planner','Open planner','Calendar','btn outlined')}</div></div>
+ <div class="grid two below desk-lists"><div>${section('Today’s plan',btn('quickAdd','Create','Plus','textbtn'))}${!pending.length&&!dueCards().length?'<p class="clear-day">No tasks due today.</p>':''}<div class="stack">${pending.length?pending.slice(0,4).map(taskTile).join(''):''}${dueCards().length?tile('cards','Layers','Flashcards',dueCards().length+(dueCards().length===1?' card due':' cards due'),1):''}${go('planner','Open planner','Calendar','btn outlined')}</div></div>
  <div>${section('Study desk')}<div class="stack">${tile('notes','NotebookPen','Notebook',S.notes.length+(S.notes.length===1?' note':' notes'),2)}${tile('saved','Bookmark','Saved lessons',S.marks.length+(S.marks.length===1?' lesson':' lessons'),3)}${tile('reference','Library','Reference desk','Terms, lab values and drug classes',4)}${tile('board','GraduationCap','PNLE review','Five practice areas and mock exams')}</div></div></div>
  ${Pulse.pocket()}`
 }
@@ -188,12 +188,12 @@ function plannerPage(){
  const summary=list.length?done+' of '+list.length+(list.length===1?' task complete':' tasks complete'):'No tasks';
  const next=nextLesson();
  return chapter('Planner',nice(chosenDay,{weekday:'long',month:'short',day:'numeric'}),'calendar',help('plan'),
- btn('addtask','New task','Plus','cover-link add-plan'))+`<div class="split schedule">
+ '')+`<div class="split schedule">
  <section class="panel stack week-view">
  <div class="month-line"><label class="month-jump"><span>${nice(chosenDay,{month:'long',year:'numeric'})}</span>${ic('ChevronDown',18)}<input type="date" id="dateJump" aria-label="Jump to a date" value="${chosenDay}" min="1900-01-01" max="9998-12-31"></label>
  <div>${ico('week:-7','ChevronLeft','Previous week')}${btn('today','Today','','textbtn')}${ico('week:7','ChevronRight','Next week')}</div></div>
  <div class="calendar">${Array.from({length:7},(_,i)=>{const d=offset(i,start),unfinished=S.tasks.some(t=>t.date===d&&!t.done);return btn('chooseDay:'+d,nice(d,{weekday:'short'})+`<b>${Number(d.slice(-2))}</b>${unfinished?'<i></i>':''}`,'',d===chosenDay?'on':d===dayKey()?'today':'',`aria-label="${nice(d)}${unfinished?', pending tasks':''}" aria-pressed="${d===chosenDay}"`)}).join('')}</div>
- <div class="between day-label"><h3>${chosenDay===dayKey()?'Today':nice(chosenDay)}</h3><small role="status">${summary}</small></div>
+ <div class="between day-label"><div><h3>${chosenDay===dayKey()?'Today':nice(chosenDay)}</h3><small role="status">${list.length?summary:''}</small></div>${btn('addtask','New task','Plus','btn blue add-plan')}</div>
  ${list.length?progress(done,list.length)+list.map(taskTile).join(''):`<div class="suggestion"><div>${portrait('books')}<div><small>Suggested reading · ${lessonMin(next)} min</small><h3>${e(L[next].t)}</h3></div></div>
  ${btn('addtask:'+next,'Add to plan','CalendarPlus','btn soft')}</div>`}
  </section>

@@ -7,17 +7,19 @@ const Campus=(()=>{
  try{choice=Number(localStorage.getItem('cm.surface.v1'))||0}catch{}
  function save(n){
   choice=Number.isInteger(+n)&&surfaces[+n]?+n:0;
-  try{localStorage.setItem('cm.surface.v1',choice)}catch{}
+  try{localStorage.setItem('cm.surface.v1',choice);return true}catch{return false}
  }
  function apply(){
   const tab=active[route]||route;
   const root=document.documentElement;
   root.dataset.space=tab;
+  root.dataset.personal=choice?'on':'off';
   root.dataset.surface=choice||decks[tab]||7;
  }
  function patterns(){
   return `<details class="surface-picker"><summary>${ic('Palette',20)} Background <span>${surfaces[choice]||surfaces[0]}</span>${ic('ChevronDown',17)}</summary>
     <fieldset><legend>Choose a study background</legend>
+    <div class="surface-preview" data-surface="${choice}" aria-hidden="true"><b>${surfaces[choice]||surfaces[0]}</b>${portrait('books')}</div>
     <div class="surface-grid">${surfaces.map((title,i)=>`<label><input type="radio" name="surface" value="${i}" ${choice===i?'checked':''}>
     <i data-surface="${i}" class="swatch"></i><span>${title}</span></label>`).join('')}</div>
     <label class="local-photo" ${choice!==19?'hidden':''}>Optional photo<input type="file" id="campus-photo" accept="image/png,image/jpeg,image/webp"><small>Blurred for this window only. Your photo stays on this device.</small></label></fieldset></details>`;
@@ -26,6 +28,9 @@ const Campus=(()=>{
   const f=event.target;
   if(f.name==='surface'){
    $('.surface-picker summary span').textContent=surfaces[+f.value];
+   const preview=$('.surface-preview');
+   preview.dataset.surface=f.value;
+   preview.querySelector('b').textContent=surfaces[+f.value];
    $('.local-photo').hidden=f.value!=='19';
   }
   if(f.id==='campus-photo'&&f.files[0]){
@@ -112,9 +117,9 @@ const Motion=(()=>{
  function flip(){
   animate($('.recall'),[{transform:'perspective(760px) rotateY(-76deg)'},{transform:'perspective(760px) rotateY(2deg)',offset:.82},{transform:'perspective(760px) rotateY(0)'}],365);
  }
- let sample=0;
+ let sample=0, strained=0;
  function adapt(){
-  if(light||sample||!window.requestAnimationFrame||document.hidden)return;
+  if(light||sample||document.querySelector("#launch")||!window.requestAnimationFrame||document.hidden)return;
   let previous=0,count=0,slow=0;
   function frame(t){
    if(document.hidden){sample=0;return}
@@ -122,7 +127,8 @@ const Motion=(()=>{
    previous=t;
    if(++count<13){sample=requestAnimationFrame(frame);return}
    sample=0;
-   if(slow>=4){light=true;document.documentElement.classList.add('lite')}
+   strained=slow>=4?strained+1:0;
+   if(strained>=2){light=true;document.documentElement.classList.add('lite')}
   }
   sample=requestAnimationFrame(frame)
  }
@@ -134,13 +140,13 @@ const Motion=(()=>{
   if(next!=='welcome'){
    main.getAnimations().forEach(a=>a.cancel());
    const dir=Math.sign(to-from);
-   if(!light&&!document.documentElement.dataset.travel)animate(main,[{translate:dir*12+'px 9px'},{translate:'0 1px',offset:.56},{translate:'0 0'}],345);
+   const dx=dir*(light?10:30);
+   animate(main,[{transform:'translate3d('+dx+'px,'+(dir?0:10)+'px,0) scale(.988)',opacity:.89},{transform:'translate3d(0,0,0) scale(1)',opacity:1}],dir?335:255,'cubic-bezier(.17,.84,.22,1)');
    if(!light){
-    const art=$('.cover-art,.featured-model',main);
-    animate(art,[{transform:'translate(10px,12px) rotate(-6deg) scale(.93)'},{transform:'translate(-2px,-3px) rotate(1deg)',offset:.78},{transform:'none'}],525);
-    flow($('.shortcuts,.shelves,.lab-grid,.quiz-more,.week-view .calendar',main));
-    const headline=$('.scene h1,.hello h1,.intro h1',main);
-    animate(headline,[{clipPath:'inset(0 68% -8% 0)'},{clipPath:'inset(0 -3% -8% 0)'}],315)
+    const art=$('.cover-art,.featured-model,.paper-date,.tally',main);
+    animate(art,[{transform:'translate3d('+dir*14+'px,8px,0) rotate(-4deg) scale(.94)'},{transform:'translate3d(0,-2px,0) rotate(1deg) scale(1.015)',offset:.74},{transform:'none'}],460);
+    const tray=$('.week-card,.shelves,.lab-grid,.configure,.week-view',main);
+    animate(tray,[{translate:'0 12px'},{translate:'0 0'}],365,smooth,25);
    }
   }
   if(from!==to&&to>=0){
@@ -150,7 +156,7 @@ const Motion=(()=>{
     const prior=from>=0?nav.children[from]:null;
     const dx=prior?prior.offsetLeft-current.offsetLeft:0;
     const chip=$('.active-glass',current);
-    animate(chip,[{transform:`translateX(${dx}px) scale(.94,.97)`},{transform:`translateX(${dx*.35}px) scale(1.16,.89)`,offset:.42},{transform:'translateX(0) scale(1)'}],350,spring);
+    animate(chip,[{transform:`translateX(${dx}px) scale(.96,.97)`},{transform:`translateX(${dx*.35}px) scale(1.21,.92)`,offset:.42},{transform:'translateX(0) scale(1)'}],395,'cubic-bezier(.22,.88,.26,1.085)');
     animate($('svg',current),[{transform:'scale(.86,1.12)',filter:'blur(2px)'},{transform:'translateY(-3px) scale(1.14)',filter:'none',offset:.6},{transform:'none',filter:'none'}],320)
    }
   }
@@ -177,6 +183,6 @@ const Motion=(()=>{
  document.addEventListener('pointerleave',reset);
  document.addEventListener('invalid',ev=>error(ev.target),true);
  document.addEventListener('change',ev=>{if(ev.target.matches('input[type=checkbox]'))pop(ev.target)});
- return {on,enter,flow,morph,pop,error,seal,burst,dissolve,favorite,checked,answer,week,flip};
+ return {on,stop,enter,flow,morph,pop,error,seal,burst,dissolve,favorite,checked,answer,week,flip};
 })();
 

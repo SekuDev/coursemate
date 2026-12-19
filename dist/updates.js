@@ -1,7 +1,7 @@
 'use strict';
 // Also used by /update, which opens even when an older CourseMate app shell is cached.
 const Updates=(()=>{
- const build='2026.12.19.5',seenKey='cm.release.seen';
+ const build='2026.12.19.6',seenKey='cm.release.seen';
  const standalone=document.querySelector('#standalone-update');
  const worker=navigator.serviceWorker;
  let reg,observed,checking=false,applying=false,changed=false,seen=false;
@@ -96,9 +96,9 @@ const Updates=(()=>{
  function news(){
   dialog('What’s new',`<div class="news-hero">${ribbon()}${portrait('books')}<h3>A new look for CourseMate</h3><p>December 19, 2026</p></div>
   <div class="whats-new">${[
-   ['books','Settings','Tap the gear at the top left to change your profile, background or study preferences.'],
-   ['calendar','Today’s plan','Tap Create on Home to add a task, note or flashcard.'],
-   ['timer','Opening animation','Watch the pulse draw across the book. Tap to skip or replay it in Settings.']
+   ['books','Instant settings','Change text size, background or study goals. Your choices save as you go.'],
+   ['quiz','New study screens','A floating tab bar keeps your place as you move between subjects, quizzes and your plan.'],
+   ['calendar','Your schedule','Choose a day, then tap New task beside the date.']
   ].map(([art,title,copy])=>`<div>${portrait(art)}<div><b>${title}</b><p>${copy}</p></div></div>`).join('')}</div>
   ${panel()}${btn('settings','Open Settings','Settings','btn blue')}`);
   hide()
@@ -174,11 +174,11 @@ const Updates=(()=>{
   run()
  }else{
   actions.delayUpdate=()=>{deferring=true;sync()};
-  document.addEventListener?.('input',ev=>{if(ev.target.form?.id==='settings')ev.target.form.dataset.edited='1'});
+
   document.addEventListener?.('change',ev=>{
    if(!ev.target.hasAttribute?.('data-auto-update'))return;
    auto=ev.target.checked;deferring=false;
-   try{localStorage.setItem('cm.auto',auto?'on':'off')}catch{}
+   try{localStorage.setItem('cm.auto',auto?'on':'off')}catch{auto=!auto;toast('Can’t save automatic updates on this device.')}
    sync()
   });
   const check=()=>{

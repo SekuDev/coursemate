@@ -36,20 +36,25 @@ function log(type,title,right,total,extra={}){S.history.unshift({type,title,righ
 function section(t,act=''){return `<div class="sect"><h2>${t}</h2>${act}</div>`}
 function intro(t,sub='',act='',crumb=''){return `<div class="intro"><div>${crumb}<h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${act}</div>`}
 function dialog(title,html,wide=false){
+ const wasOpen=modal.open;
  modal.getAnimations?.().forEach(a=>a.cancel());modal.className=wide?'wide':'';modal.innerHTML=`<div class="modalhead"><h2 id="modalTitle">${title}</h2>${ico('close','X','Close dialog')}</div><div class="modalbody">${html}</div>`;
- if(!modal.open)modal.showModal();modal.scrollTop=0; $('.auto',modal)?.focus();
+ if(!modal.open)modal.showModal();modal.scrollTop=0;
+ if(wasOpen&&Motion.on())$('.modalbody',modal)?.animate?.([{transform:'translateY(9px)',opacity:.7},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.82,.2,1)'});
+  $('.auto',modal)?.focus();
 }
 function closeModal(){if(modal.open)modal.close();modal.innerHTML=''}
 modal.addEventListener('click',ev=>{if(ev.target===modal){const r=modal.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)closeModal()}});
 const actions={close:closeModal},forms={},views={};
 let shellLayout='',route='welcome',arg='',tab='',lock=false;
 function nav(path){closeModal();if(location.hash==='#'+path)render();else location.hash=path}
-function appearance(){document.documentElement.dataset.theme=route==='welcome'?'light':S.theme;document.documentElement.classList.toggle('still',!S.motion);document.documentElement.classList.toggle('large',route!=='welcome'&&S.large)}
+function appearance(){document.documentElement.dataset.theme=route==='welcome'?'light':S.theme;document.documentElement.classList.toggle('still',!S.motion);document.documentElement.classList.toggle('large',route!=='welcome'&&S.large);
+ if(!S.motion)Motion.stop();
+ const meta=$('meta[name="theme-color"]');if(meta)meta.content=S.theme==='dark'?'#0c1529':'#e1edff'}
 let toneContext,lastFeedback=0;
 function feedback(success=false){
  const stamp=Date.now();if(document.hidden||stamp-lastFeedback<70&&!success)return;
  lastFeedback=stamp;
- try{if(S.haptics&&navigator.userActivation?.isActive)navigator.vibrate?.(success?[10,32,14]:7)}catch{}
+ try{if(S.haptics&&navigator.userActivation?.isActive)navigator.vibrate?.(success?[16,36,22]:10)}catch{}
  if(!S.sound||!success)return;
  try{
   const a=toneContext??=new (window.AudioContext||window.webkitAudioContext)();
@@ -64,7 +69,7 @@ function feedback(success=false){
  }catch{}
 }
 document.addEventListener('click',async ev=>{
- if(sliding && ev.target.closest("button,a,input,summary"))sliding.skipTransition();
+
  const b=ev.target.closest('[data-do],a[href^="#"]');if(!b||b.disabled)return;
  if(b.matches('a')){if(b.classList.contains('navlink'))feedback();if(b.hash==='#content'){ev.preventDefault();main.focus();return}if(modal.open)closeModal();if(b.hash===location.hash){ev.preventDefault();render()}return}
  const [name,...values]=b.dataset.do.split(':');if(!actions[name])return;
@@ -122,20 +127,7 @@ function render(stay=false){
  if(openPanel)actions[openPanel]();
  Updates.sync();
 }
-let sliding;
-window.addEventListener('hashchange',()=>{
- const dest=location.hash.slice(1).split('/')[0];
- const order=['home','learn','practice','lab','planner'];
- const from=order.indexOf(active[route]||route),to=order.indexOf(active[dest]||dest);
- const html=document.documentElement;
- sliding?.skipTransition();
- if(!document.startViewTransition||!Motion.on()||html.classList.contains('lite')||from<0||to<0||to===from||modal.open){render();return}
- html.dataset.travel=to>from?'forward':'back';
- const target=location.hash;
- const transit=sliding=document.startViewTransition(()=>{if(location.hash===target)render()});
- transit.ready.catch(()=>{});
- transit.finished.catch(()=>{}).finally(()=>{if(sliding===transit){delete html.dataset.travel;sliding=null}})
-});
+window.addEventListener('hashchange',()=>render());
 let openingCopy;
 actions.replayOpening=()=>{
  closeModal();if(!openingCopy||document.querySelector('#launch'))return;
