@@ -159,16 +159,17 @@ document.addEventListener('change',async ev=>{
  else restorePrompt(data)}catch{toast('Could not open this CourseMate Nursing file. Check its format and size.')}
 });
 actions.settings=(mode)=>{
- dialog('Settings',`<div class="preferences"><div class="account-bar">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
+ dialog('Settings',`<div class="preferences"><span class="save-state" role="status" id="prefState">Changes save automatically</span><div class="account-bar">${btn('account',cloudUser()?'Account':'Sign in','UserRound','btn blue')}${btn('membership','Membership','Crown','btn soft')}${btn('backups','Backups','Database','btn soft')}</div>
  <details class="pref-group" ${document.documentElement.classList.contains('update-ready')?'open':''}><summary>${ic('Download',20)}App updates${ic('ChevronDown',18)}</summary>${Updates.panel()}</details>
  <div class="app-links">${btn('replayOpening','Replay opening','Play','textbtn')}${btn('news','What’s new','BookOpen','textbtn')}</div>
  ${form('settings',`<details class="pref-group"><summary>${ic('UserRound',20)}Profile and study goals${ic('ChevronDown',18)}</summary><div class="stack">${fields('name','Display name','maxlength="24" placeholder="Your name"',S.name)}<div class="grid two"><label>Study year<select name="yr">${opts([0,1,2,3,4].map(n=>[n,n?'Year '+n:'All years']),S.yr)}</select></label><label>Weekly goal<select name="target">${opts([1,2,3,4,5,6,7].map(n=>[n,n+' study day'+(n>1?'s':'')]),S.target)}</select></label></div></div></details>
  ${Campus.patterns()}
- <div class="pref-list">${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}</div>`,'Save settings')}
+ <div class="pref-list">${[['theme','Dark mode'],['large','Larger text'],['motion','Motion effects'],['haptics','Touch feedback'],['sound','Completion sounds']].map(([k,n])=>`<label class="check"><input type="checkbox" name="${k}" ${(k==='theme'?S.theme==='dark':S[k])?'checked':''}> ${n}</label>`).join('')}</div>`,'Done')}
 
  <details class="pref-group"><summary>${ic('Lock',20)}Privacy and offline access${ic('ChevronDown',18)}</summary><div class="row">${btn('install',Pulse.installed()?'Offline access':'Install','Download','textbtn')}${btn('sources','Sources','BookOpen','textbtn')}${btn('privacy','Privacy','Lock','textbtn')}</div><small id="offlineState">Checking offline access…</small>${go('welcome','Welcome page','House','btn outlined')}</details></div>`);
  if(mode==='goal'){const group=modal.querySelector?.('#settings details');if(group)group.open=true}
  Updates.sync();showOffline()
+ if(mode==='goal')modal.querySelector?.('[name=target]')?.scrollIntoView({block:'center'})
 };
 let updateWaiting=false;
 let offlineNote='Offline study needs a supported browser over HTTPS.';
@@ -191,6 +192,53 @@ async function showOffline(){
  }catch{}
  displayOffline(offlineNote);
 }
-forms.settings=v=>{Campus.save(v.surface);S.name=v.name.trim();S.yr=+v.yr;S.target=+v.target;S.theme=v.theme?'dark':'light';for(let x of ['large','motion','haptics','sound'])S[x]=!!v[x];save();render(true);toast('Preferences saved')};
+// Commit only the control that changed. Keep active quizzes and unsent forms mounted.
+let prefTimer;
+function updatePreference(t){
+ if(!t||t.form?.getAttribute('id')!=='settings')return;
+ const k=t.name, status=$('#prefState');
+ let ok=true;
+ switch(k){
+ case 'surface':ok=Campus.save(t.value);Campus.apply();break;
+ case 'name':S.name=t.value.trim().slice(0,24);break;
+ case 'target':S.target=+t.value;break;
+ case 'yr':S.yr=+t.value;
+  if(route==='learn'&&arg!==''){arg='';history.replaceState(null,'','#learn')}
+  break;
+ case 'theme':S.theme=t.checked?'dark':'light';break;
+ case 'motion':case 'large':case 'haptics':case 'sound':S[k]=t.checked;break;
+ default:return
+ }
+ if(k!=='surface'){save();ok=storeOK}
+ appearance();
+ if(k==='sound'&&S.sound)feedback(true);
+ if(k==='haptics'&&S.haptics){try{navigator.vibrate?.(24)}catch{}}
+ if(route==='home'&&['name','yr','target'].includes(k)){
+  if(k==='name'){
+   const h=$('.hello h1');if(h){
+    const hour=new Date().getHours();h.textContent=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+    if(S.name){const em=document.createElement('em');em.textContent=S.name;h.append(', ',em)}
+   }
+  }else{main.innerHTML=homePage();Updates.sync()}
+ }
+ if(route==='learn'&&k==='yr'){
+  const yearsBox=$('[data-years]');if(yearsBox)yearsBox.innerHTML=years(S.yr);
+  const subjectsBox=$('#yearSubjects');if(subjectsBox)subjectsBox.innerHTML=yearSubjects(S.yr)
+ }
+ t.form.dataset.edited=ok?'':'1';
+ const unsupported=k==='haptics'&&S.haptics&&!navigator.vibrate;
+ const msg=!ok?'Couldn’t save. Check device storage.':unsupported?'Vibration unavailable in this browser.':k==='motion'&&S.motion&&matchMedia('(prefers-reduced-motion: reduce)').matches?'Device reduces motion.':'Saved on this device';
+ if(status){status.textContent=msg;status.dataset.error=ok?'no':'yes'}
+ const heading=$('#modalTitle',modal);
+ if(heading){heading.textContent=ok?'Settings · Saved':'Settings · Unsaved';clearTimeout(prefTimer);
+  if(ok)prefTimer=setTimeout(()=>{if(heading.isConnected)heading.textContent='Settings'},1350)}
+ if(!ok||unsupported||msg.startsWith('Device'))toast(msg)
+}
+document.addEventListener('input',ev=>{if(ev.target.name==='name'&&!ev.isComposing)updatePreference(ev.target)});
+document.addEventListener('change',ev=>updatePreference(ev.target));
+forms.settings=(v,form)=>{
+ if(form?.dataset.edited){toast('Check device storage. Your last change could not be saved.');return}
+ closeModal()
+};
 actions.privacy=()=>dialog('Privacy and storage',`<p>Lessons work without an account. Study activity, notes, name and settings are kept in this browser, including after sign-out. Avoid shared browsers for private work. Leave real patient data out of all exercises.</p><p>Signing in connects to CourseMate’s Supabase project. Account email, membership dates, payment references and decisions are visible to the owner. The owner control center does not show your notes. Cloud backups are optional and encrypted on your device with a separate passphrase.</p><p>Local exports are readable JSON. Keep them private. Clearing site data deletes local progress. Download a backup first.</p>${btn('backups','Manage backups','Database','btn soft')}`)
 

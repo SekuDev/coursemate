@@ -92,7 +92,7 @@ const Pulse = (() => {
   function enter(prev, next, stay) {
     sync();
     document.querySelectorAll('.navlink.current').forEach(link=>link.setAttribute('aria-current','page'));
-    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+    document.querySelector('meta[name="theme-color"]').content = root.dataset.theme==='dark'?'#0c1529':'#e1edff';
     Motion.enter(prev,next,stay);
   }
   return {guide,request,hide,pocket,reveal,enter,installed:()=>installed};
