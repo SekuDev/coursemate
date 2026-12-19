@@ -1,0 +1,41 @@
+/* Subtle study textures, also shown as swatches in preferences. */
+.surface-picker{border-radius:18px;background:var(--tint);padding:0 14px;max-width:100%;min-width:0}
+.surface-picker summary{display:flex;align-items:center;gap:8px;min-height:56px;cursor:pointer;list-style:none;font-size:.94rem}
+.surface-picker summary span{font-weight:400;font-size:.86rem;margin-left:auto;color:var(--secondary)}
+.surface-picker[open] summary svg:last-child{rotate:180deg}
+.surface-picker legend{font-size:.9rem}
+.surface-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;padding:12px 0 20px}
+.surface-grid label{display:grid;gap:5px;justify-items:center;text-align:center;font-size:.8rem}
+.surface-grid input:checked+i{outline:3px solid var(--blue);outline-offset:2px}
+.surface-grid .swatch{display:block;width:100%;min-height:52px;border-radius:12px;border:1px solid var(--edge);background:var(--pattern) #365dbe;pointer-events:none}
+.local-photo{padding-bottom:14px}
+.student:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--pattern);opacity:.085;mix-blend-mode:multiply;mask-image:linear-gradient(155deg,#000,transparent 91%)}
+[data-theme=dark] .student:after{mix-blend-mode:screen;opacity:.055}
+.student :is(.chapter,.next-read):before{background:var(--pattern)}
+.student .next-read:before{opacity:.32}
+[data-surface="0"]{--pattern:linear-gradient(120deg,#1955db,#9247d6,#008277,#df5386,#de872a)}
+[data-surface="1"]{--pattern:repeating-linear-gradient(40deg,#ffffff29 0 1px,transparent 1px 4px),repeating-linear-gradient(-40deg,#0715473b 0 1px,transparent 1px 3px),linear-gradient(120deg,#33a0a2,#245792)}
+[data-surface="2"]{--pattern:repeating-linear-gradient(90deg,#fff5,#fff1 3px,transparent 8px,#0e1d5333 14px,#fff4 16px)}
+[data-surface="3"]{--pattern:radial-gradient(ellipse 35% 91% at 90% 95%,#ffe298,#ff8171 34%,#ee3279 58%,transparent 80%),radial-gradient(ellipse at 57% 2%,#8d4ffe,transparent 80%)}
+[data-surface="4"]{--pattern:repeating-radial-gradient(ellipse at 75% 49%,#fff6 0,#1c87bd33 5px,transparent 14px,#fff8 17px,#4483c516 19px)}
+[data-surface="5"]{--pattern:radial-gradient(#fff7 .8px,transparent 1px) 0 0/7px 13px,radial-gradient(#0a1839 .9px,transparent 1.4px) 3px 7px/13px 9px,linear-gradient(145deg,#708396,#242d42)}
+[data-surface="6"]{--pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 180' preserveAspectRatio='none'%3E%3Ccircle fill='white' opacity='.5' cx='280' cy='65' r='45'/%3E%3Cpath fill='white' opacity='.42' d='M0 145L70 110L110 125L210 52L265 102L355 38L400 78V180H0Z'/%3E%3Cpath fill='%23420e14' opacity='.27' d='M0 122L100 99L210 133L342 66L400 83V180H0Z'/%3E%3Cpath fill='%23250816' opacity='.42' d='M0 145L94 117L165 155L320 98L400 122V180H0Z'/%3E%3C/svg%3E") center/100% 100%}
+[data-surface="7"]{--pattern:linear-gradient(#fff5 1px,transparent 1px) center/24px 24px,linear-gradient(90deg,#fff5 1px,transparent 1px) center/24px 24px,radial-gradient(circle,#fff9 1px,transparent 1.6px) center/24px 24px}
+[data-surface="8"]{--pattern:radial-gradient(circle,#fff8 2.1px,transparent 2.6px) 0 0/10px 10px,radial-gradient(circle,#fff5 1.6px,transparent 2px) 5px 5px/10px 10px}
+[data-surface="9"]{--pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.8'/%3E%3C/svg%3E"),linear-gradient(130deg,#6757ed,#ff81bf)}
+[data-surface="10"]{--pattern:repeating-linear-gradient(108deg,#c4ffaa54 0 1px,transparent 2px 5px) 0 0/9px 15px,repeating-linear-gradient(62deg,#09372d88 1px 2px,transparent 2px 6px) 2px 4px/17px 11px,linear-gradient(#92db93,#19785e)}
+[data-surface="11"]{--pattern:repeating-conic-gradient(#0f185c6b 0 25%,#ffffff38 25% 50%) 0 0/5px 5px,linear-gradient(155deg,#f8a0cb 32%,#9862f6 32% 56%,#22529e 56% 67%,#0d2866 67%)}
+[data-surface="12"]{--pattern:repeating-linear-gradient(0deg,#215e9133 0 1px,transparent 1px 18px),linear-gradient(90deg,transparent 16%,#e555884f 16% 16.5%,transparent 16.5%),linear-gradient(120deg,#ffefcb,#fff)}
+[data-surface="13"]{--pattern:repeating-radial-gradient(ellipse 40% 82% at 83% 39%,transparent 0 10px,#ffffff73 11px,transparent 12px 15px)}
+[data-surface="14"]{--pattern:radial-gradient(ellipse 36% 34% at 78% 90%,#fff 30%,transparent 79%),radial-gradient(ellipse at 96% 70%,#fff8,transparent 46%),radial-gradient(ellipse at 51% 100%,#fff,transparent 40%),linear-gradient(#196adf,#80deff)}
+[data-surface="15"]{--pattern:repeating-conic-gradient(#ffffff47 0 25%,transparent 25% 50%) 0 0/34px 34px,repeating-conic-gradient(#34105536 0 25%,transparent 25% 50%) 0 0/54px 54px}
+[data-surface="16"]{--pattern:radial-gradient(circle at 77% 48%,transparent 30px,#fff3 52px,#fff9 54px,#47287522 56px,transparent 65px),radial-gradient(circle at 87% 33%,transparent 75px,#fff3 115px,#fff7 117px,transparent 124px)}
+[data-surface="17"]{--pattern:radial-gradient(#fff8 1px,transparent 1.5px) 0 0/6px 6px,radial-gradient(ellipse at 82% 95%,#6fffd7,transparent 65%)}
+[data-surface="18"]{--pattern:conic-gradient(#fff8 0 25%,transparent 25%) 0 0/6px 6px,linear-gradient(#16417f,#2679cc)}
+[data-surface="19"]{--pattern:var(--local-picture,url(media/heart.webp)) center/cover no-repeat}
+[data-surface="19"] :is(.chapter,.next-read):before,[data-surface="19"] .student:after{filter:blur(15px);scale:1.12}
+[data-surface="20"]{--pattern:radial-gradient(ellipse at 71% 10%,#fff8,transparent 44%),conic-gradient(from 120deg at 76% 60%,#93ffee,#7198ff,#ffc6f8,#ffd685,#93ffee)}
+[data-surface="21"]{--pattern:radial-gradient(ellipse 49% 26% at 72% 42%,#fac474b3 50%,transparent 62%) 13px 18px/43px 22px,radial-gradient(ellipse 40% 15% at 22% 29%,#94ffe5 40%,transparent 85%) 0 0/29px 34px,linear-gradient(140deg,#344eff,#d891ba 66%,#f8a56f)}
+[data-surface="22"]{--pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='145' height='60'%3E%3Cg font-family='monospace' font-size='13' fill='white' opacity='.76'%3E%3Ctext x='1' y='14'%3E+ : .. X ** - ://%3C/text%3E%3Ctext x='5' y='34'%3E.. ** =%3E ++ %25%3D :%3C/text%3E%3Ctext x='1' y='50'%3E:: +- 101 . = %23 %3C/text%3E%3C/g%3E%3C/svg%3E") 0 0/145px 60px}
+.lite .student:after{display:none}
+@media print{.student:before,.student:after{display:none}}

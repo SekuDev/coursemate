@@ -69,7 +69,7 @@ const Pulse = (() => {
     dismissed = true;
     try { localStorage.setItem('cm.install.hidden','1'); } catch {}
     sync();
-    toast('You can install later from Profile.');
+    toast('You can install later from Settings.');
   }
   function pocket() {
     return installed || dismissed ? '' : '<aside class="pocket" data-install-entry><button data-do="install"><img src="media/mark.svg" alt=""><span>Install CourseMate<small>Open faster and study offline</small></span>'+ic('Download',19)+'</button>'+ico('hideInstall','X','Dismiss install reminder','iconbtn small')+'</aside>';
@@ -93,18 +93,7 @@ const Pulse = (() => {
     sync();
     document.querySelectorAll('.navlink.current').forEach(link=>link.setAttribute('aria-current','page'));
     document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
-    if (stay || !S.motion || quiet.matches || !main.animate) return;
-    const rank = page => navItems.findIndex(([id])=>id===(active[page]||page));
-    const dir = Math.sign(rank(next)-rank(prev));
-    const options = {duration:315,easing:'cubic-bezier(.2,.82,.24,1)'};
-    if (next !== 'welcome') {
-      main.getAnimations().forEach(a=>a.cancel());
-      main.animate([{transform:'translate3d('+dir*10+'px,7px,0)',opacity:.89},{transform:'none',opacity:1}],options);
-      const lead = main.querySelector('.homehero,.toolgrid,.subjectgrid,.metrics');
-      if(lead) lead.animate([{transform:'translateY(10px)'},{transform:'none'}],{...options,duration:410});
-    }
-    if (rank(next)!==rank(prev)) document.querySelectorAll('.navlink.current svg').forEach(icon=>
-      icon.animate([{transform:'scale(.87)'},{transform:'scale(1.13)',offset:.55},{transform:'scale(1)'}],options));
+    Motion.enter(prev,next,stay);
   }
   return {guide,request,hide,pocket,reveal,enter,installed:()=>installed};
 })();

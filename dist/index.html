@@ -9,6 +9,13 @@
 <meta name="apple-mobile-web-app-title" content="CourseMate">
 <meta property="og:title" content="CourseMate Nursing">
 <meta property="og:description" content="Study nursing with interactive anatomy, clinical cases and exam practice.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coursemateph.pages.dev/">
+<meta property="og:image" content="https://coursemateph.pages.dev/media/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CourseMate Nursing. Study nursing. Think clinically.">
+<meta name="twitter:card" content="summary_large_image">
 <title>CourseMate Nursing</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="media/mark.svg">
 <link rel="apple-touch-icon" href="media/icon192.png">
@@ -18,6 +25,8 @@
 <link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="pulse.css">
 <link rel="stylesheet" href="welcome.css">
+<link rel="stylesheet" href="campus.css">
+<link rel="stylesheet" href="surfaces.css">
 <script src="pulse.js"></script>
 <script src="icons.js" defer></script><script src="study.js" defer></script>
 <script src="year1.js" defer></script><script src="year2.js" defer></script>
@@ -25,6 +34,7 @@
 <script src="config.js" defer></script><script src="app.js" defer></script>
 <script src="practice.js" defer></script><script src="workspace.js" defer></script>
 <script src="lab.js" defer></script><script src="account.js" defer></script>
+<script src="campus.js" defer></script><script src="motion.js" defer></script><script src="updates.js" defer></script>
 </head>
 <body>
 <div id="launch" role="status" aria-label="Opening CourseMate">
@@ -32,10 +42,11 @@
   <svg viewBox="0 0 340 190" aria-hidden="true">
    <defs><linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#94ccff"/></linearGradient></defs>
    <g class="halo" fill="none" stroke="#c7edff"><circle cx="170" cy="95" r="91" opacity=".13"/><circle cx="170" cy="95" r="75" opacity=".35" stroke-dasharray="1 7"/><circle cx="170" cy="95" r="60" opacity=".19"/></g>
+   <g class="orbits" stroke-width="1.5" fill="none" stroke="#7bf4ff" stroke-linecap="round"><path d="M94 95a76 76 0 0 1 76-76"/><circle cx="170" cy="19" r="3" fill="#fff"/><path d="M245 95a75 75 0 0 1-75 75"/><circle cx="170" cy="170" r="2" fill="#fff"/></g>
    <g class="folio" fill="url(#leaf)"><path d="M169 136Q151 124 119 126V59Q149 57 169 70Z"/><path d="M171 136Q189 124 221 126V59Q191 57 171 70Z"/><path d="M127 54Q150 49 169 65Q146 54 127 54M213 54Q190 49 171 65Q194 54 213 54"/></g>
    <g fill="none" stroke-linejoin="round" stroke-linecap="round"><path class="signal" pathLength="1" stroke="#7affec" stroke-width="3" d="M2 98H74L81 90L88 98H119M221 98H247Q255 81 263 98H338"/><path class="beat" pathLength="1" stroke="#1451dd" stroke-width="6" d="M119 98H149L157 84L169 114L182 77L191 98H221"/></g>
   </svg>
-  <strong>CourseMate</strong><span>Nursing</span>
+  <strong>CourseMate</strong><span>Nursing</span><i class="launch-glint"></i>
  </div>
 </div><noscript><style>#launch{display:none}</style></noscript>
 <a href="#content" class="skip">Skip to content</a>
